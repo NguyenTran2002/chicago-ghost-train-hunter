@@ -1,0 +1,1638 @@
+{
+  "generated_at": "2026-12-11T13:44:04-06:00",
+  "window": {
+    "from": "2026-12-05",
+    "to": "2026-12-10"
+  },
+  "by_line": [
+    {
+      "route_id": "Y",
+      "scheduled": 972,
+      "observed": 807,
+      "ghosts": 165,
+      "excluded": 20,
+      "extra": 0,
+      "ghost_rate": 0.169753
+    },
+    {
+      "route_id": "Blue",
+      "scheduled": 2210,
+      "observed": 1931,
+      "ghosts": 279,
+      "excluded": 112,
+      "extra": 25,
+      "ghost_rate": 0.126244
+    },
+    {
+      "route_id": "Brn",
+      "scheduled": 917,
+      "observed": 810,
+      "ghosts": 107,
+      "excluded": 43,
+      "extra": 1,
+      "ghost_rate": 0.116685
+    },
+    {
+      "route_id": "Red",
+      "scheduled": 2265,
+      "observed": 2087,
+      "ghosts": 178,
+      "excluded": 95,
+      "extra": 5,
+      "ghost_rate": 0.078587
+    },
+    {
+      "route_id": "G",
+      "scheduled": 1418,
+      "observed": 1314,
+      "ghosts": 104,
+      "excluded": 58,
+      "extra": 25,
+      "ghost_rate": 0.073343
+    },
+    {
+      "route_id": "Org",
+      "scheduled": 780,
+      "observed": 737,
+      "ghosts": 43,
+      "excluded": 30,
+      "extra": 2,
+      "ghost_rate": 0.055128
+    },
+    {
+      "route_id": "P",
+      "scheduled": 1109,
+      "observed": 1057,
+      "ghosts": 52,
+      "excluded": 37,
+      "extra": 11,
+      "ghost_rate": 0.046889
+    },
+    {
+      "route_id": "Pink",
+      "scheduled": 674,
+      "observed": 654,
+      "ghosts": 20,
+      "excluded": 28,
+      "extra": 8,
+      "ghost_rate": 0.029674
+    }
+  ],
+  "by_line_hour": [
+    {
+      "route_id": "Blue",
+      "hour": 0,
+      "ghost_rate": 0.125,
+      "scheduled": 56
+    },
+    {
+      "route_id": "Blue",
+      "hour": 1,
+      "ghost_rate": 0.111111,
+      "scheduled": 36
+    },
+    {
+      "route_id": "Blue",
+      "hour": 2,
+      "ghost_rate": 0.194444,
+      "scheduled": 36
+    },
+    {
+      "route_id": "Blue",
+      "hour": 3,
+      "ghost_rate": 0.104167,
+      "scheduled": 48
+    },
+    {
+      "route_id": "Blue",
+      "hour": 4,
+      "ghost_rate": 0.041667,
+      "scheduled": 48
+    },
+    {
+      "route_id": "Blue",
+      "hour": 5,
+      "ghost_rate": 0.094595,
+      "scheduled": 74
+    },
+    {
+      "route_id": "Blue",
+      "hour": 6,
+      "ghost_rate": 0.108696,
+      "scheduled": 92
+    },
+    {
+      "route_id": "Blue",
+      "hour": 7,
+      "ghost_rate": 0.064286,
+      "scheduled": 140
+    },
+    {
+      "route_id": "Blue",
+      "hour": 8,
+      "ghost_rate": 0.096296,
+      "scheduled": 135
+    },
+    {
+      "route_id": "Blue",
+      "hour": 9,
+      "ghost_rate": 0.142857,
+      "scheduled": 105
+    },
+    {
+      "route_id": "Blue",
+      "hour": 10,
+      "ghost_rate": 0.133333,
+      "scheduled": 120
+    },
+    {
+      "route_id": "Blue",
+      "hour": 11,
+      "ghost_rate": 0.1,
+      "scheduled": 120
+    },
+    {
+      "route_id": "Blue",
+      "hour": 12,
+      "ghost_rate": 0.21,
+      "scheduled": 100
+    },
+    {
+      "route_id": "Blue",
+      "hour": 13,
+      "ghost_rate": 0.09,
+      "scheduled": 100
+    },
+    {
+      "route_id": "Blue",
+      "hour": 14,
+      "ghost_rate": 0.16129,
+      "scheduled": 124
+    },
+    {
+      "route_id": "Blue",
+      "hour": 15,
+      "ghost_rate": 0.125,
+      "scheduled": 136
+    },
+    {
+      "route_id": "Blue",
+      "hour": 16,
+      "ghost_rate": 0.094595,
+      "scheduled": 148
+    },
+    {
+      "route_id": "Blue",
+      "hour": 17,
+      "ghost_rate": 0.168142,
+      "scheduled": 113
+    },
+    {
+      "route_id": "Blue",
+      "hour": 18,
+      "ghost_rate": 0.152941,
+      "scheduled": 85
+    },
+    {
+      "route_id": "Blue",
+      "hour": 19,
+      "ghost_rate": 0.1,
+      "scheduled": 80
+    },
+    {
+      "route_id": "Blue",
+      "hour": 20,
+      "ghost_rate": 0.135417,
+      "scheduled": 96
+    },
+    {
+      "route_id": "Blue",
+      "hour": 21,
+      "ghost_rate": 0.271739,
+      "scheduled": 92
+    },
+    {
+      "route_id": "Blue",
+      "hour": 22,
+      "ghost_rate": 0.114286,
+      "scheduled": 70
+    },
+    {
+      "route_id": "Blue",
+      "hour": 23,
+      "ghost_rate": 0.089286,
+      "scheduled": 56
+    },
+    {
+      "route_id": "Brn",
+      "hour": 0,
+      "ghost_rate": 0.083333,
+      "scheduled": 24
+    },
+    {
+      "route_id": "Brn",
+      "hour": 1,
+      "ghost_rate": 0.125,
+      "scheduled": 16
+    },
+    {
+      "route_id": "Brn",
+      "hour": 4,
+      "ghost_rate": 0.05,
+      "scheduled": 20
+    },
+    {
+      "route_id": "Brn",
+      "hour": 5,
+      "ghost_rate": 0.0,
+      "scheduled": 37
+    },
+    {
+      "route_id": "Brn",
+      "hour": 6,
+      "ghost_rate": 0.188679,
+      "scheduled": 53
+    },
+    {
+      "route_id": "Brn",
+      "hour": 7,
+      "ghost_rate": 0.432432,
+      "scheduled": 74
+    },
+    {
+      "route_id": "Brn",
+      "hour": 8,
+      "ghost_rate": 0.135593,
+      "scheduled": 59
+    },
+    {
+      "route_id": "Brn",
+      "hour": 9,
+      "ghost_rate": 0.040816,
+      "scheduled": 49
+    },
+    {
+      "route_id": "Brn",
+      "hour": 10,
+      "ghost_rate": 0.088889,
+      "scheduled": 45
+    },
+    {
+      "route_id": "Brn",
+      "hour": 11,
+      "ghost_rate": 0.088889,
+      "scheduled": 45
+    },
+    {
+      "route_id": "Brn",
+      "hour": 12,
+      "ghost_rate": 0.054054,
+      "scheduled": 37
+    },
+    {
+      "route_id": "Brn",
+      "hour": 13,
+      "ghost_rate": 0.054054,
+      "scheduled": 37
+    },
+    {
+      "route_id": "Brn",
+      "hour": 14,
+      "ghost_rate": 0.056604,
+      "scheduled": 53
+    },
+    {
+      "route_id": "Brn",
+      "hour": 15,
+      "ghost_rate": 0.188679,
+      "scheduled": 53
+    },
+    {
+      "route_id": "Brn",
+      "hour": 16,
+      "ghost_rate": 0.147541,
+      "scheduled": 61
+    },
+    {
+      "route_id": "Brn",
+      "hour": 17,
+      "ghost_rate": 0.122449,
+      "scheduled": 49
+    },
+    {
+      "route_id": "Brn",
+      "hour": 18,
+      "ghost_rate": 0.081081,
+      "scheduled": 37
+    },
+    {
+      "route_id": "Brn",
+      "hour": 19,
+      "ghost_rate": 0.0,
+      "scheduled": 36
+    },
+    {
+      "route_id": "Brn",
+      "hour": 20,
+      "ghost_rate": 0.068182,
+      "scheduled": 44
+    },
+    {
+      "route_id": "Brn",
+      "hour": 21,
+      "ghost_rate": 0.055556,
+      "scheduled": 36
+    },
+    {
+      "route_id": "Brn",
+      "hour": 22,
+      "ghost_rate": 0.0,
+      "scheduled": 29
+    },
+    {
+      "route_id": "Brn",
+      "hour": 23,
+      "ghost_rate": 0.086957,
+      "scheduled": 23
+    },
+    {
+      "route_id": "G",
+      "hour": 0,
+      "ghost_rate": 0.240741,
+      "scheduled": 54
+    },
+    {
+      "route_id": "G",
+      "hour": 1,
+      "ghost_rate": 0.0,
+      "scheduled": 12
+    },
+    {
+      "route_id": "G",
+      "hour": 3,
+      "ghost_rate": 0.0,
+      "scheduled": 8
+    },
+    {
+      "route_id": "G",
+      "hour": 4,
+      "ghost_rate": 0.0,
+      "scheduled": 36
+    },
+    {
+      "route_id": "G",
+      "hour": 5,
+      "ghost_rate": 0.016129,
+      "scheduled": 62
+    },
+    {
+      "route_id": "G",
+      "hour": 6,
+      "ghost_rate": 0.013889,
+      "scheduled": 72
+    },
+    {
+      "route_id": "G",
+      "hour": 7,
+      "ghost_rate": 0.0875,
+      "scheduled": 80
+    },
+    {
+      "route_id": "G",
+      "hour": 8,
+      "ghost_rate": 0.041667,
+      "scheduled": 72
+    },
+    {
+      "route_id": "G",
+      "hour": 9,
+      "ghost_rate": 0.071429,
+      "scheduled": 70
+    },
+    {
+      "route_id": "G",
+      "hour": 10,
+      "ghost_rate": 0.055556,
+      "scheduled": 72
+    },
+    {
+      "route_id": "G",
+      "hour": 11,
+      "ghost_rate": 0.125,
+      "scheduled": 72
+    },
+    {
+      "route_id": "G",
+      "hour": 12,
+      "ghost_rate": 0.1,
+      "scheduled": 60
+    },
+    {
+      "route_id": "G",
+      "hour": 13,
+      "ghost_rate": 0.116667,
+      "scheduled": 60
+    },
+    {
+      "route_id": "G",
+      "hour": 14,
+      "ghost_rate": 0.052632,
+      "scheduled": 76
+    },
+    {
+      "route_id": "G",
+      "hour": 15,
+      "ghost_rate": 0.0625,
+      "scheduled": 80
+    },
+    {
+      "route_id": "G",
+      "hour": 16,
+      "ghost_rate": 0.0,
+      "scheduled": 80
+    },
+    {
+      "route_id": "G",
+      "hour": 17,
+      "ghost_rate": 0.039474,
+      "scheduled": 76
+    },
+    {
+      "route_id": "G",
+      "hour": 18,
+      "ghost_rate": 0.066667,
+      "scheduled": 60
+    },
+    {
+      "route_id": "G",
+      "hour": 19,
+      "ghost_rate": 0.05,
+      "scheduled": 60
+    },
+    {
+      "route_id": "G",
+      "hour": 20,
+      "ghost_rate": 0.084507,
+      "scheduled": 71
+    },
+    {
+      "route_id": "G",
+      "hour": 21,
+      "ghost_rate": 0.057143,
+      "scheduled": 70
+    },
+    {
+      "route_id": "G",
+      "hour": 22,
+      "ghost_rate": 0.107692,
+      "scheduled": 65
+    },
+    {
+      "route_id": "G",
+      "hour": 23,
+      "ghost_rate": 0.24,
+      "scheduled": 50
+    },
+    {
+      "route_id": "Org",
+      "hour": 0,
+      "ghost_rate": 0.0,
+      "scheduled": 24
+    },
+    {
+      "route_id": "Org",
+      "hour": 1,
+      "ghost_rate": 0.0,
+      "scheduled": 6
+    },
+    {
+      "route_id": "Org",
+      "hour": 3,
+      "ghost_rate": 0.0,
+      "scheduled": 8
+    },
+    {
+      "route_id": "Org",
+      "hour": 4,
+      "ghost_rate": 0.0,
+      "scheduled": 26
+    },
+    {
+      "route_id": "Org",
+      "hour": 5,
+      "ghost_rate": 0.0,
+      "scheduled": 33
+    },
+    {
+      "route_id": "Org",
+      "hour": 6,
+      "ghost_rate": 0.240741,
+      "scheduled": 54
+    },
+    {
+      "route_id": "Org",
+      "hour": 7,
+      "ghost_rate": 0.139535,
+      "scheduled": 43
+    },
+    {
+      "route_id": "Org",
+      "hour": 8,
+      "ghost_rate": 0.266667,
+      "scheduled": 60
+    },
+    {
+      "route_id": "Org",
+      "hour": 9,
+      "ghost_rate": 0.025,
+      "scheduled": 40
+    },
+    {
+      "route_id": "Org",
+      "hour": 10,
+      "ghost_rate": 0.0,
+      "scheduled": 40
+    },
+    {
+      "route_id": "Org",
+      "hour": 11,
+      "ghost_rate": 0.0,
+      "scheduled": 40
+    },
+    {
+      "route_id": "Org",
+      "hour": 12,
+      "ghost_rate": 0.0,
+      "scheduled": 33
+    },
+    {
+      "route_id": "Org",
+      "hour": 13,
+      "ghost_rate": 0.030303,
+      "scheduled": 33
+    },
+    {
+      "route_id": "Org",
+      "hour": 14,
+      "ghost_rate": 0.045455,
+      "scheduled": 44
+    },
+    {
+      "route_id": "Org",
+      "hour": 15,
+      "ghost_rate": 0.022727,
+      "scheduled": 44
+    },
+    {
+      "route_id": "Org",
+      "hour": 16,
+      "ghost_rate": 0.045455,
+      "scheduled": 44
+    },
+    {
+      "route_id": "Org",
+      "hour": 17,
+      "ghost_rate": 0.0,
+      "scheduled": 36
+    },
+    {
+      "route_id": "Org",
+      "hour": 18,
+      "ghost_rate": 0.033333,
+      "scheduled": 30
+    },
+    {
+      "route_id": "Org",
+      "hour": 19,
+      "ghost_rate": 0.0,
+      "scheduled": 30
+    },
+    {
+      "route_id": "Org",
+      "hour": 20,
+      "ghost_rate": 0.0,
+      "scheduled": 32
+    },
+    {
+      "route_id": "Org",
+      "hour": 21,
+      "ghost_rate": 0.0,
+      "scheduled": 32
+    },
+    {
+      "route_id": "Org",
+      "hour": 22,
+      "ghost_rate": 0.0,
+      "scheduled": 27
+    },
+    {
+      "route_id": "Org",
+      "hour": 23,
+      "ghost_rate": 0.0,
+      "scheduled": 21
+    },
+    {
+      "route_id": "P",
+      "hour": 0,
+      "ghost_rate": 0.0,
+      "scheduled": 49
+    },
+    {
+      "route_id": "P",
+      "hour": 1,
+      "ghost_rate": 0.0,
+      "scheduled": 32
+    },
+    {
+      "route_id": "P",
+      "hour": 2,
+      "ghost_rate": 0.0,
+      "scheduled": 2
+    },
+    {
+      "route_id": "P",
+      "hour": 4,
+      "ghost_rate": 0.0,
+      "scheduled": 8
+    },
+    {
+      "route_id": "P",
+      "hour": 5,
+      "ghost_rate": 0.026316,
+      "scheduled": 38
+    },
+    {
+      "route_id": "P",
+      "hour": 6,
+      "ghost_rate": 0.070175,
+      "scheduled": 57
+    },
+    {
+      "route_id": "P",
+      "hour": 7,
+      "ghost_rate": 0.017241,
+      "scheduled": 58
+    },
+    {
+      "route_id": "P",
+      "hour": 8,
+      "ghost_rate": 0.0,
+      "scheduled": 43
+    },
+    {
+      "route_id": "P",
+      "hour": 9,
+      "ghost_rate": 0.0,
+      "scheduled": 44
+    },
+    {
+      "route_id": "P",
+      "hour": 10,
+      "ghost_rate": 0.076923,
+      "scheduled": 52
+    },
+    {
+      "route_id": "P",
+      "hour": 11,
+      "ghost_rate": 0.117647,
+      "scheduled": 68
+    },
+    {
+      "route_id": "P",
+      "hour": 12,
+      "ghost_rate": 0.088235,
+      "scheduled": 68
+    },
+    {
+      "route_id": "P",
+      "hour": 13,
+      "ghost_rate": 0.035714,
+      "scheduled": 56
+    },
+    {
+      "route_id": "P",
+      "hour": 14,
+      "ghost_rate": 0.014706,
+      "scheduled": 68
+    },
+    {
+      "route_id": "P",
+      "hour": 15,
+      "ghost_rate": 0.15,
+      "scheduled": 60
+    },
+    {
+      "route_id": "P",
+      "hour": 16,
+      "ghost_rate": 0.116667,
+      "scheduled": 60
+    },
+    {
+      "route_id": "P",
+      "hour": 17,
+      "ghost_rate": 0.0,
+      "scheduled": 35
+    },
+    {
+      "route_id": "P",
+      "hour": 18,
+      "ghost_rate": 0.057143,
+      "scheduled": 35
+    },
+    {
+      "route_id": "P",
+      "hour": 19,
+      "ghost_rate": 0.025,
+      "scheduled": 40
+    },
+    {
+      "route_id": "P",
+      "hour": 20,
+      "ghost_rate": 0.015152,
+      "scheduled": 66
+    },
+    {
+      "route_id": "P",
+      "hour": 21,
+      "ghost_rate": 0.030303,
+      "scheduled": 66
+    },
+    {
+      "route_id": "P",
+      "hour": 22,
+      "ghost_rate": 0.016129,
+      "scheduled": 62
+    },
+    {
+      "route_id": "P",
+      "hour": 23,
+      "ghost_rate": 0.047619,
+      "scheduled": 42
+    },
+    {
+      "route_id": "Pink",
+      "hour": 0,
+      "ghost_rate": 0.125,
+      "scheduled": 24
+    },
+    {
+      "route_id": "Pink",
+      "hour": 1,
+      "ghost_rate": 0.0,
+      "scheduled": 6
+    },
+    {
+      "route_id": "Pink",
+      "hour": 4,
+      "ghost_rate": 0.0625,
+      "scheduled": 16
+    },
+    {
+      "route_id": "Pink",
+      "hour": 5,
+      "ghost_rate": 0.0,
+      "scheduled": 28
+    },
+    {
+      "route_id": "Pink",
+      "hour": 6,
+      "ghost_rate": 0.0,
+      "scheduled": 37
+    },
+    {
+      "route_id": "Pink",
+      "hour": 7,
+      "ghost_rate": 0.0,
+      "scheduled": 38
+    },
+    {
+      "route_id": "Pink",
+      "hour": 8,
+      "ghost_rate": 0.0,
+      "scheduled": 34
+    },
+    {
+      "route_id": "Pink",
+      "hour": 9,
+      "ghost_rate": 0.0,
+      "scheduled": 34
+    },
+    {
+      "route_id": "Pink",
+      "hour": 10,
+      "ghost_rate": 0.0,
+      "scheduled": 35
+    },
+    {
+      "route_id": "Pink",
+      "hour": 11,
+      "ghost_rate": 0.028571,
+      "scheduled": 35
+    },
+    {
+      "route_id": "Pink",
+      "hour": 12,
+      "ghost_rate": 0.0,
+      "scheduled": 30
+    },
+    {
+      "route_id": "Pink",
+      "hour": 13,
+      "ghost_rate": 0.0,
+      "scheduled": 30
+    },
+    {
+      "route_id": "Pink",
+      "hour": 14,
+      "ghost_rate": 0.0,
+      "scheduled": 36
+    },
+    {
+      "route_id": "Pink",
+      "hour": 15,
+      "ghost_rate": 0.0,
+      "scheduled": 40
+    },
+    {
+      "route_id": "Pink",
+      "hour": 16,
+      "ghost_rate": 0.0,
+      "scheduled": 40
+    },
+    {
+      "route_id": "Pink",
+      "hour": 17,
+      "ghost_rate": 0.075,
+      "scheduled": 40
+    },
+    {
+      "route_id": "Pink",
+      "hour": 18,
+      "ghost_rate": 0.103448,
+      "scheduled": 29
+    },
+    {
+      "route_id": "Pink",
+      "hour": 19,
+      "ghost_rate": 0.034483,
+      "scheduled": 29
+    },
+    {
+      "route_id": "Pink",
+      "hour": 20,
+      "ghost_rate": 0.058824,
+      "scheduled": 34
+    },
+    {
+      "route_id": "Pink",
+      "hour": 21,
+      "ghost_rate": 0.033333,
+      "scheduled": 30
+    },
+    {
+      "route_id": "Pink",
+      "hour": 22,
+      "ghost_rate": 0.103448,
+      "scheduled": 29
+    },
+    {
+      "route_id": "Pink",
+      "hour": 23,
+      "ghost_rate": 0.1,
+      "scheduled": 20
+    },
+    {
+      "route_id": "Red",
+      "hour": 0,
+      "ghost_rate": 0.111111,
+      "scheduled": 63
+    },
+    {
+      "route_id": "Red",
+      "hour": 1,
+      "ghost_rate": 0.208333,
+      "scheduled": 48
+    },
+    {
+      "route_id": "Red",
+      "hour": 2,
+      "ghost_rate": 0.145833,
+      "scheduled": 48
+    },
+    {
+      "route_id": "Red",
+      "hour": 3,
+      "ghost_rate": 0.083333,
+      "scheduled": 48
+    },
+    {
+      "route_id": "Red",
+      "hour": 4,
+      "ghost_rate": 0.1,
+      "scheduled": 60
+    },
+    {
+      "route_id": "Red",
+      "hour": 5,
+      "ghost_rate": 0.058824,
+      "scheduled": 68
+    },
+    {
+      "route_id": "Red",
+      "hour": 6,
+      "ghost_rate": 0.06,
+      "scheduled": 100
+    },
+    {
+      "route_id": "Red",
+      "hour": 7,
+      "ghost_rate": 0.023256,
+      "scheduled": 129
+    },
+    {
+      "route_id": "Red",
+      "hour": 8,
+      "ghost_rate": 0.078125,
+      "scheduled": 128
+    },
+    {
+      "route_id": "Red",
+      "hour": 9,
+      "ghost_rate": 0.053571,
+      "scheduled": 112
+    },
+    {
+      "route_id": "Red",
+      "hour": 10,
+      "ghost_rate": 0.017857,
+      "scheduled": 112
+    },
+    {
+      "route_id": "Red",
+      "hour": 11,
+      "ghost_rate": 0.0625,
+      "scheduled": 112
+    },
+    {
+      "route_id": "Red",
+      "hour": 12,
+      "ghost_rate": 0.065217,
+      "scheduled": 92
+    },
+    {
+      "route_id": "Red",
+      "hour": 13,
+      "ghost_rate": 0.043478,
+      "scheduled": 92
+    },
+    {
+      "route_id": "Red",
+      "hour": 14,
+      "ghost_rate": 0.061404,
+      "scheduled": 114
+    },
+    {
+      "route_id": "Red",
+      "hour": 15,
+      "ghost_rate": 0.037879,
+      "scheduled": 132
+    },
+    {
+      "route_id": "Red",
+      "hour": 16,
+      "ghost_rate": 0.0625,
+      "scheduled": 144
+    },
+    {
+      "route_id": "Red",
+      "hour": 17,
+      "ghost_rate": 0.054688,
+      "scheduled": 128
+    },
+    {
+      "route_id": "Red",
+      "hour": 18,
+      "ghost_rate": 0.074468,
+      "scheduled": 94
+    },
+    {
+      "route_id": "Red",
+      "hour": 19,
+      "ghost_rate": 0.089888,
+      "scheduled": 89
+    },
+    {
+      "route_id": "Red",
+      "hour": 20,
+      "ghost_rate": 0.126316,
+      "scheduled": 95
+    },
+    {
+      "route_id": "Red",
+      "hour": 21,
+      "ghost_rate": 0.119565,
+      "scheduled": 92
+    },
+    {
+      "route_id": "Red",
+      "hour": 22,
+      "ghost_rate": 0.152174,
+      "scheduled": 92
+    },
+    {
+      "route_id": "Red",
+      "hour": 23,
+      "ghost_rate": 0.219178,
+      "scheduled": 73
+    },
+    {
+      "route_id": "Y",
+      "hour": 4,
+      "ghost_rate": 0.166667,
+      "scheduled": 12
+    },
+    {
+      "route_id": "Y",
+      "hour": 5,
+      "ghost_rate": 0.125,
+      "scheduled": 32
+    },
+    {
+      "route_id": "Y",
+      "hour": 6,
+      "ghost_rate": 0.26087,
+      "scheduled": 46
+    },
+    {
+      "route_id": "Y",
+      "hour": 7,
+      "ghost_rate": 0.178571,
+      "scheduled": 56
+    },
+    {
+      "route_id": "Y",
+      "hour": 8,
+      "ghost_rate": 0.196429,
+      "scheduled": 56
+    },
+    {
+      "route_id": "Y",
+      "hour": 9,
+      "ghost_rate": 0.053571,
+      "scheduled": 56
+    },
+    {
+      "route_id": "Y",
+      "hour": 10,
+      "ghost_rate": 0.25,
+      "scheduled": 56
+    },
+    {
+      "route_id": "Y",
+      "hour": 11,
+      "ghost_rate": 0.267857,
+      "scheduled": 56
+    },
+    {
+      "route_id": "Y",
+      "hour": 12,
+      "ghost_rate": 0.107143,
+      "scheduled": 56
+    },
+    {
+      "route_id": "Y",
+      "hour": 13,
+      "ghost_rate": 0.173913,
+      "scheduled": 46
+    },
+    {
+      "route_id": "Y",
+      "hour": 14,
+      "ghost_rate": 0.178571,
+      "scheduled": 56
+    },
+    {
+      "route_id": "Y",
+      "hour": 15,
+      "ghost_rate": 0.142857,
+      "scheduled": 56
+    },
+    {
+      "route_id": "Y",
+      "hour": 16,
+      "ghost_rate": 0.160714,
+      "scheduled": 56
+    },
+    {
+      "route_id": "Y",
+      "hour": 17,
+      "ghost_rate": 0.089286,
+      "scheduled": 56
+    },
+    {
+      "route_id": "Y",
+      "hour": 18,
+      "ghost_rate": 0.178571,
+      "scheduled": 56
+    },
+    {
+      "route_id": "Y",
+      "hour": 19,
+      "ghost_rate": 0.152174,
+      "scheduled": 46
+    },
+    {
+      "route_id": "Y",
+      "hour": 20,
+      "ghost_rate": 0.089286,
+      "scheduled": 56
+    },
+    {
+      "route_id": "Y",
+      "hour": 21,
+      "ghost_rate": 0.269231,
+      "scheduled": 52
+    },
+    {
+      "route_id": "Y",
+      "hour": 22,
+      "ghost_rate": 0.145833,
+      "scheduled": 48
+    },
+    {
+      "route_id": "Y",
+      "hour": 23,
+      "ghost_rate": 0.277778,
+      "scheduled": 18
+    }
+  ],
+  "by_day": [
+    {
+      "service_date": "2026-12-05",
+      "route_id": "Blue",
+      "ghost_rate": 0.152632
+    },
+    {
+      "service_date": "2026-12-06",
+      "route_id": "Blue",
+      "ghost_rate": 0.210366
+    },
+    {
+      "service_date": "2026-12-07",
+      "route_id": "Blue",
+      "ghost_rate": 0.10199
+    },
+    {
+      "service_date": "2026-12-08",
+      "route_id": "Blue",
+      "ghost_rate": 0.09901
+    },
+    {
+      "service_date": "2026-12-09",
+      "route_id": "Blue",
+      "ghost_rate": 0.074176
+    },
+    {
+      "service_date": "2026-12-10",
+      "route_id": "Blue",
+      "ghost_rate": 0.13253
+    },
+    {
+      "service_date": "2026-12-05",
+      "route_id": "Brn",
+      "ghost_rate": 0.1
+    },
+    {
+      "service_date": "2026-12-06",
+      "route_id": "Brn",
+      "ghost_rate": 0.008929
+    },
+    {
+      "service_date": "2026-12-07",
+      "route_id": "Brn",
+      "ghost_rate": 0.146067
+    },
+    {
+      "service_date": "2026-12-08",
+      "route_id": "Brn",
+      "ghost_rate": 0.155556
+    },
+    {
+      "service_date": "2026-12-09",
+      "route_id": "Brn",
+      "ghost_rate": 0.115854
+    },
+    {
+      "service_date": "2026-12-10",
+      "route_id": "Brn",
+      "ghost_rate": 0.130719
+    },
+    {
+      "service_date": "2026-12-05",
+      "route_id": "G",
+      "ghost_rate": 0.096491
+    },
+    {
+      "service_date": "2026-12-06",
+      "route_id": "G",
+      "ghost_rate": 0.1875
+    },
+    {
+      "service_date": "2026-12-07",
+      "route_id": "G",
+      "ghost_rate": 0.085938
+    },
+    {
+      "service_date": "2026-12-08",
+      "route_id": "G",
+      "ghost_rate": 0.03125
+    },
+    {
+      "service_date": "2026-12-09",
+      "route_id": "G",
+      "ghost_rate": 0.034483
+    },
+    {
+      "service_date": "2026-12-10",
+      "route_id": "G",
+      "ghost_rate": 0.009009
+    },
+    {
+      "service_date": "2026-12-05",
+      "route_id": "Org",
+      "ghost_rate": 0.025
+    },
+    {
+      "service_date": "2026-12-06",
+      "route_id": "Org",
+      "ghost_rate": 0.0
+    },
+    {
+      "service_date": "2026-12-07",
+      "route_id": "Org",
+      "ghost_rate": 0.0625
+    },
+    {
+      "service_date": "2026-12-08",
+      "route_id": "Org",
+      "ghost_rate": 0.0625
+    },
+    {
+      "service_date": "2026-12-09",
+      "route_id": "Org",
+      "ghost_rate": 0.107692
+    },
+    {
+      "service_date": "2026-12-10",
+      "route_id": "Org",
+      "ghost_rate": 0.0625
+    },
+    {
+      "service_date": "2026-12-05",
+      "route_id": "P",
+      "ghost_rate": 0.009901
+    },
+    {
+      "service_date": "2026-12-06",
+      "route_id": "P",
+      "ghost_rate": 0.021858
+    },
+    {
+      "service_date": "2026-12-07",
+      "route_id": "P",
+      "ghost_rate": 0.08377
+    },
+    {
+      "service_date": "2026-12-08",
+      "route_id": "P",
+      "ghost_rate": 0.105263
+    },
+    {
+      "service_date": "2026-12-09",
+      "route_id": "P",
+      "ghost_rate": 0.033708
+    },
+    {
+      "service_date": "2026-12-10",
+      "route_id": "P",
+      "ghost_rate": 0.024242
+    },
+    {
+      "service_date": "2026-12-05",
+      "route_id": "Pink",
+      "ghost_rate": 0.009259
+    },
+    {
+      "service_date": "2026-12-06",
+      "route_id": "Pink",
+      "ghost_rate": 0.009804
+    },
+    {
+      "service_date": "2026-12-07",
+      "route_id": "Pink",
+      "ghost_rate": 0.02439
+    },
+    {
+      "service_date": "2026-12-08",
+      "route_id": "Pink",
+      "ghost_rate": 0.04878
+    },
+    {
+      "service_date": "2026-12-09",
+      "route_id": "Pink",
+      "ghost_rate": 0.045045
+    },
+    {
+      "service_date": "2026-12-10",
+      "route_id": "Pink",
+      "ghost_rate": 0.037383
+    },
+    {
+      "service_date": "2026-12-05",
+      "route_id": "Red",
+      "ghost_rate": 0.071633
+    },
+    {
+      "service_date": "2026-12-06",
+      "route_id": "Red",
+      "ghost_rate": 0.066246
+    },
+    {
+      "service_date": "2026-12-07",
+      "route_id": "Red",
+      "ghost_rate": 0.120853
+    },
+    {
+      "service_date": "2026-12-08",
+      "route_id": "Red",
+      "ghost_rate": 0.061321
+    },
+    {
+      "service_date": "2026-12-09",
+      "route_id": "Red",
+      "ghost_rate": 0.083333
+    },
+    {
+      "service_date": "2026-12-10",
+      "route_id": "Red",
+      "ghost_rate": 0.062331
+    },
+    {
+      "service_date": "2026-12-05",
+      "route_id": "Y",
+      "ghost_rate": 0.110294
+    },
+    {
+      "service_date": "2026-12-06",
+      "route_id": "Y",
+      "ghost_rate": 0.117647
+    },
+    {
+      "service_date": "2026-12-07",
+      "route_id": "Y",
+      "ghost_rate": 0.25
+    },
+    {
+      "service_date": "2026-12-08",
+      "route_id": "Y",
+      "ghost_rate": 0.188889
+    },
+    {
+      "service_date": "2026-12-09",
+      "route_id": "Y",
+      "ghost_rate": 0.164706
+    },
+    {
+      "service_date": "2026-12-10",
+      "route_id": "Y",
+      "ghost_rate": 0.158824
+    }
+  ],
+  "by_day_type": [
+    {
+      "day_type": "weekday",
+      "route_id": "Blue",
+      "ghost_rate": 0.101198
+    },
+    {
+      "day_type": "saturday",
+      "route_id": "Blue",
+      "ghost_rate": 0.152632
+    },
+    {
+      "day_type": "sunday",
+      "route_id": "Blue",
+      "ghost_rate": 0.210366
+    },
+    {
+      "day_type": "weekday",
+      "route_id": "Brn",
+      "ghost_rate": 0.137778
+    },
+    {
+      "day_type": "saturday",
+      "route_id": "Brn",
+      "ghost_rate": 0.1
+    },
+    {
+      "day_type": "sunday",
+      "route_id": "Brn",
+      "ghost_rate": 0.008929
+    },
+    {
+      "day_type": "weekday",
+      "route_id": "G",
+      "ghost_rate": 0.041408
+    },
+    {
+      "day_type": "saturday",
+      "route_id": "G",
+      "ghost_rate": 0.096491
+    },
+    {
+      "day_type": "sunday",
+      "route_id": "G",
+      "ghost_rate": 0.1875
+    },
+    {
+      "day_type": "weekday",
+      "route_id": "Org",
+      "ghost_rate": 0.07326
+    },
+    {
+      "day_type": "saturday",
+      "route_id": "Org",
+      "ghost_rate": 0.025
+    },
+    {
+      "day_type": "sunday",
+      "route_id": "Org",
+      "ghost_rate": 0.0
+    },
+    {
+      "day_type": "weekday",
+      "route_id": "P",
+      "ghost_rate": 0.063536
+    },
+    {
+      "day_type": "saturday",
+      "route_id": "P",
+      "ghost_rate": 0.009901
+    },
+    {
+      "day_type": "sunday",
+      "route_id": "P",
+      "ghost_rate": 0.021858
+    },
+    {
+      "day_type": "weekday",
+      "route_id": "Pink",
+      "ghost_rate": 0.038793
+    },
+    {
+      "day_type": "saturday",
+      "route_id": "Pink",
+      "ghost_rate": 0.009259
+    },
+    {
+      "day_type": "sunday",
+      "route_id": "Pink",
+      "ghost_rate": 0.009804
+    },
+    {
+      "day_type": "weekday",
+      "route_id": "Red",
+      "ghost_rate": 0.082552
+    },
+    {
+      "day_type": "saturday",
+      "route_id": "Red",
+      "ghost_rate": 0.071633
+    },
+    {
+      "day_type": "sunday",
+      "route_id": "Red",
+      "ghost_rate": 0.066246
+    },
+    {
+      "day_type": "weekday",
+      "route_id": "Y",
+      "ghost_rate": 0.191429
+    },
+    {
+      "day_type": "saturday",
+      "route_id": "Y",
+      "ghost_rate": 0.110294
+    },
+    {
+      "day_type": "sunday",
+      "route_id": "Y",
+      "ghost_rate": 0.117647
+    }
+  ],
+  "match_rate": [
+    {
+      "route_id": "Blue",
+      "rate": 0.958069
+    },
+    {
+      "route_id": "Brn",
+      "rate": 0.995272
+    },
+    {
+      "route_id": "G",
+      "rate": 0.922744
+    },
+    {
+      "route_id": "Org",
+      "rate": 0.996089
+    },
+    {
+      "route_id": "P",
+      "rate": 0.977457
+    },
+    {
+      "route_id": "Pink",
+      "rate": 0.9869
+    },
+    {
+      "route_id": "Red",
+      "rate": 0.994462
+    },
+    {
+      "route_id": "Y",
+      "rate": 0.987893
+    }
+  ],
+  "headway": [
+    {
+      "route_id": "Blue",
+      "p50_ratio": 1.133,
+      "p90_ratio": 2.0
+    },
+    {
+      "route_id": "Brn",
+      "p50_ratio": 1.1,
+      "p90_ratio": 1.8
+    },
+    {
+      "route_id": "G",
+      "p50_ratio": 1.05,
+      "p90_ratio": 1.55
+    },
+    {
+      "route_id": "Org",
+      "p50_ratio": 1.0,
+      "p90_ratio": 1.45
+    },
+    {
+      "route_id": "P",
+      "p50_ratio": 1.0,
+      "p90_ratio": 1.575
+    },
+    {
+      "route_id": "Pink",
+      "p50_ratio": 1.0,
+      "p90_ratio": 1.4
+    },
+    {
+      "route_id": "Red",
+      "p50_ratio": 1.05,
+      "p90_ratio": 1.667
+    },
+    {
+      "route_id": "Y",
+      "p50_ratio": 1.067,
+      "p90_ratio": 2.867
+    }
+  ],
+  "caveats": [
+    {
+      "route_id": "Y",
+      "note": "Yellow's rate is mostly a feed coverage gap on the Skokie branch, not missing trains: 34 % of Dempster-origin trips have no rows in CTA's realtime feed, against 1.4 % of those from Howard."
+    }
+  ],
+  "twice": {
+    "sql": {
+      "Blue": 0.126244,
+      "Brn": 0.116685,
+      "G": 0.073343,
+      "Org": 0.055128,
+      "P": 0.046889,
+      "Pink": 0.029674,
+      "Red": 0.078587,
+      "Y": 0.169753
+    },
+    "mql": {
+      "Blue": 0.126244,
+      "Brn": 0.116685,
+      "G": 0.073343,
+      "Org": 0.055128,
+      "P": 0.046889,
+      "Pink": 0.029674,
+      "Red": 0.078587,
+      "Y": 0.169753
+    }
+  },
+  "credit": "Data provided by Chicago Transit Authority"
+}

@@ -20,7 +20,7 @@ DEFAULT_GLOBS = [
 ]
 # Dependency order: each view reads only the sources and the views before it.
 VIEWS = ["polls", "scheduled_trips", "observed_trips", "outage_windows", "trip_status", "hour_cells", "ghost_rates",
-         "match_rate"]
+         "match_rate", "headway_gaps"]
 GTFS_FILES = ["trips", "stop_times", "calendar", "calendar_dates"]
 _DUCK_TYPES = {pa.int64(): "BIGINT", pa.int8(): "TINYINT", pa.string(): "VARCHAR", pa.float64(): "DOUBLE",
                pa.float32(): "FLOAT"}
