@@ -203,7 +203,16 @@ upsert operators; schedule dates hard-coded 12-04..12-11.
 
 ---
 
-### Task 5: Live ghost cells in the stream — Sonnet
+### Task 5: Live ghost cells in the stream — DONE (commit `f66e6d6`)
+
+As built: `live_ghost_cells` reports a cell only when its hour ended ≥ 15 min ago AND (coverage rule) all its
+trips lie inside the polled period, so a cell appears ~1–2.5 h after its hour starts: **the live panel needs an
+empty-state message** and fills from ~4 PM CT. Cells are upserted (`ReplaceOne`) and stale ones deleted; a cycle
+with unplaceable trips keeps the previous cells; trips first seen at the day's first poll are ignored (their cells
+are outside coverage). Collector restarted on it 13:59 CT; it logs `live ghost cells: N` every 10th poll.
+Parked minors: yesterday's late cells are not finalized after midnight; no failure-path test of the collector call.
+
+#### Original Task 5 text
 
 **Files:**
 - Create: `src/ghost/live.py`; Test: `tests/test_live.py`
@@ -219,13 +228,13 @@ upsert operators; schedule dates hard-coded 12-04..12-11.
   now_ts: int, grace_s: int = 900) -> list[dict]` (pure: one doc per cell whose hour ended at least `grace_s` ago and
   that no outage touches: `{service_date, route_id, direction_id, start_hour, scheduled, ran, ghosts}`) and
   `detect_live_ghosts(db, service_date: str, now_ts: int) -> int` (replaces that day's `live_ghosts` docs).
-- [ ] **Step 1: Failing tests:** a cell whose hour is not yet over (+ grace) is not reported; a past cell with 3
+- [x] **Step 1: Failing tests:** a cell whose hour is not yet over (+ grace) is not reported; a past cell with 3
   scheduled and 2 ran reports 1 ghost; an extra train in another cell doesn't offset it; a cell touched by an outage
   is not reported.
-- [ ] **Step 2–4:** fail → implement → pass.
-- [ ] **Step 5:** Orchestrator restarts the collector (`kill -TERM "$(cat data/collector.pid)"`, relaunch the
+- [x] **Step 2–4:** fail → implement → pass.
+- [x] **Step 5:** Orchestrator restarts the collector (`kill -TERM "$(cat data/collector.pid)"`, relaunch the
   supervisor detached) and checks the log and `live_ghosts`.
-- [ ] **Step 6: Commit** (orchestrator).
+- [x] **Step 6: Commit** (orchestrator).
 
 ---
 
