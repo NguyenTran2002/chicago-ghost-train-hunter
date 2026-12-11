@@ -45,6 +45,7 @@ Each entry: number, date, the decision, why, and whether it is locked.
 
 | # | Date | Decision | Why | Locked |
 | --- | --- | --- | --- | --- |
+| D1 | 2026-12-11 | **No Google Cloud Pub/Sub.** The poller writes each Train Tracker snapshot straight to MongoDB Atlas as it arrives. This departs from the proposal, which put Pub/Sub between the poller and storage. | Pub/Sub is not one of the course tools that count toward the required three (MongoDB Atlas with Atlas Search, Spark, Kubernetes on GKE, DuckDB, Claude with the MongoDB MCP server). The streaming requirement is met by processing the live feed as it arrives, whatever carries it. Dropping it removes a cloud project and two services from a same-day build. | Yes |
 
 ## 9. Open items
 
