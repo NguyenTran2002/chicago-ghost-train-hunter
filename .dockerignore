@@ -1,0 +1,20 @@
+# Secrets and local state never enter the build context.
+**/.env
+**/.env.*
+**/*.env
+**/*credentials*
+**/*.pem
+**/*.key
+**/service-account*.json
+data/
+.venv/
+**/node_modules/
+.superpowers/
+notebooks/
+.git/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+# The front end is built inside the image (stage 1); a local build must not override it.
+app/web/dist/

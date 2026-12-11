@@ -5,17 +5,22 @@ description = "Measure ghost service on CTA rail: live positions vs the publishe
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "anthropic>=2.20.0",
     "duckdb>=2.0.1",
+    "fastapi>=0.167.0",
     "gtfs-realtime-bindings",
+    "mcp>=2.3.0",
     "protobuf",
     "pyarrow",
     "pymongo",
     "python-dotenv",
     "requests",
+    "uvicorn>=0.56.0",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "ipykernel>=7.4.0",
     "matplotlib>=3.11.2",
     "nbconvert>=7.18.0",
