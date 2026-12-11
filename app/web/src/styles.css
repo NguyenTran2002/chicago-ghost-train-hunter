@@ -1,0 +1,891 @@
+/* Ghost Train Hunter: the deck's paper look (a daylight paper page, Mincho for what is said, Gothic for the
+   furniture, hairlines and whitespace, quiet sheets of paper, ink soaking in), with one accent: amber. Amber
+   means the same thing everywhere it marks data: trains that were scheduled and did not run. In the chrome it
+   is a single drop (the mark, the selected tab, the card being asked). Text stays in ink.
+
+   The page is designed on a 1920 x 1080 stage and scaled to fit its window (a full window, or the deck's
+   iframe), so it reads the same at any size. */
+@import "@fontsource/shippori-mincho/latin-400.css";
+@import "@fontsource/shippori-mincho/latin-500.css";
+@import "@fontsource/zen-kaku-gothic-new/latin-400.css";
+@import "@fontsource/zen-kaku-gothic-new/latin-500.css";
+@import "@fontsource/jetbrains-mono/latin-500.css";
+
+:root {
+  --paper: #f2f1ec; /* the page */
+  --sheet: #fcfbf8; /* a sheet laid on the page */
+  --wash: #e9e6de; /* a faint wash on the page (the weekend band, a chip) */
+  --ink: #1f1e1b; /* true ink: 15:1 on the page */
+  --ink-2: #4a4843; /* soft ink: most text, 8:1 */
+  --ink-3: #66635c; /* quiet ink: notes, the credit, 5.3:1 */
+  --line: rgba(31, 30, 27, 0.16); /* hairlines */
+  --quiet: #cbc7bd; /* a mark that is context, not the point */
+  --amber: #b26b00; /* the one accent (the deck figures' amber): for marks, never for text */
+  --amber-tint: #e8cf9f; /* a caveated amber mark (Yellow) */
+  --amber-deep: #6b3f00;
+  --sh: 74, 62, 38; /* the shadow color, as r, g, b */
+  --shadow-sheet: 0 0 0 1px rgba(var(--sh), 0.05), 0 1px 1.5px rgba(var(--sh), 0.1), 0 12px 28px -8px rgba(var(--sh), 0.2);
+  --shadow-lift: 0 0 0 1px rgba(var(--sh), 0.04), 0 2px 3px rgba(var(--sh), 0.09), 0 36px 64px -18px rgba(var(--sh), 0.36);
+
+  --mincho: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+  --gothic: "Zen Kaku Gothic New", "Hiragino Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --pad-x: 112px;
+  --top: 112px; /* the masthead band */
+  --foot: 96px; /* the footer band */
+
+  --soak: cubic-bezier(0.16, 1, 0.3, 1); /* ink soaking in: every arrival */
+  --lift: cubic-bezier(0.4, 0, 0.7, 0.45); /* ink lifting away: every leaving */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+/* ---- The window and the stage ------------------------------------------------------------------------------ */
+.viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--paper);
+}
+/* The page: daylight falling softly from the upper left, and paper fibres so faint they read as paper. Laid on
+   the window, not the stage, so a letterboxed window is one continuous page. */
+.viewport::before,
+.viewport::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.viewport::before {
+  background:
+    radial-gradient(130% 120% at 28% 12%, rgb(255 255 253 / 0.55), rgb(255 255 253 / 0) 58%),
+    radial-gradient(160% 140% at 50% 40%, rgb(0 0 0 / 0) 55%, rgba(var(--sh), 0.06) 100%);
+}
+.viewport::after {
+  background-image: url("./fibers.svg");
+  background-size: 620px 620px;
+  opacity: 0.6;
+  mix-blend-mode: multiply;
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  color: var(--ink);
+  font: 400 32px / 1.3 var(--gothic);
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---- The masthead: the mark and the panels ------------------------------------------------------------------ */
+.top {
+  position: absolute;
+  left: var(--pad-x);
+  right: var(--pad-x);
+  top: 0;
+  height: var(--top);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: 28px;
+  border-bottom: 1.5px solid var(--line);
+  z-index: 2;
+}
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  font: 500 36px / 1 var(--mincho);
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.mark-drop {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+.nav {
+  display: flex;
+  gap: 6px;
+  margin-right: -16px;
+}
+.nav button {
+  position: relative;
+  padding: 8px 16px;
+  border: 0;
+  background: none;
+  font: 500 26px / 1 var(--gothic);
+  letter-spacing: 0.01em;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+.nav button:hover {
+  color: var(--ink);
+}
+.nav button[aria-selected="true"] {
+  color: var(--ink);
+}
+/* The selected panel: a short amber rule lying on the masthead's hairline. */
+.nav button::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: -29.5px;
+  height: 3px;
+  background: var(--amber);
+  transform: scaleX(0);
+  transition: transform 600ms var(--soak);
+}
+.nav button[aria-selected="true"]::after {
+  transform: scaleX(1);
+}
+.nav button:focus-visible {
+  outline: 2px solid var(--ink-3);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---- The footer: the CTA's credit (always), and the panel's note ------------------------------------------- */
+.credit {
+  position: absolute;
+  left: var(--pad-x);
+  bottom: 0;
+  height: var(--foot);
+  display: flex;
+  align-items: center;
+  font: 400 24px / 1 var(--gothic);
+  color: var(--ink-3);
+  z-index: 2;
+}
+
+/* ---- A panel: its title, its lead, its body and its footer note -------------------------------------------- */
+.panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--top);
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 40px var(--pad-x) 0;
+}
+.panel-head {
+  flex: none;
+  margin-bottom: 44px;
+}
+.panel-title {
+  margin: 0;
+  font: 500 58px / 1.1 var(--mincho);
+  letter-spacing: 0.004em;
+  color: var(--ink);
+}
+.panel-lead {
+  margin: 14px 0 0;
+  font: 400 30px / 1.3 var(--gothic);
+  color: var(--ink-2);
+}
+.panel-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.panel-foot {
+  flex: none;
+  height: var(--foot);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-left: 640px; /* leave the credit its place */
+  font: 400 24px / 1.25 var(--gothic);
+  color: var(--ink-3);
+  text-align: right;
+}
+
+/* Arriving, a panel's ink soaks into the page; leaving, it lifts off. The page never moves. */
+.panel.is-in {
+  animation: soak 1100ms var(--soak) 240ms backwards;
+}
+.panel.is-out {
+  pointer-events: none;
+  animation: lift 420ms var(--lift) forwards;
+}
+.panel.is-out *,
+.panel.is-out *::before,
+.panel.is-out *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@keyframes soak {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translateY(8px);
+  }
+}
+@keyframes lift {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(-10px);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* A quiet state: loading, empty, unavailable. */
+.state {
+  max-width: 1180px;
+  padding-top: 24px;
+}
+.state-title {
+  margin: 0;
+  font: 500 46px / 1.2 var(--mincho);
+  color: var(--ink);
+}
+.state-text {
+  margin: 18px 0 0;
+  font: 400 30px / 1.45 var(--gothic);
+  color: var(--ink-2);
+}
+.state-text.quiet {
+  color: var(--ink-3);
+}
+
+/* ---- By line: ranked bars ----------------------------------------------------------------------------------- */
+.bl {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.bl-row {
+  display: grid;
+  grid-template-columns: 216px 1fr;
+  align-items: center;
+  height: 76px;
+}
+.bl-name {
+  padding-right: 26px;
+  text-align: right;
+  font: 400 34px / 1 var(--gothic);
+  color: var(--ink-2);
+}
+.bl-name.is-caveat {
+  color: var(--ink-3);
+}
+.bl-track {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  border-left: 2px solid var(--ink-3);
+}
+.bl-bar {
+  flex: none;
+  height: 42px;
+  background: var(--amber);
+  transform-origin: left center;
+  animation: grow-x 1000ms var(--soak) calc(380ms + var(--i, 0) * 70ms) backwards;
+}
+.bl-bar.is-caveat {
+  background: var(--amber-tint);
+}
+.bl-value {
+  margin-left: 22px;
+  font: 500 40px / 1 var(--mincho);
+  color: var(--ink);
+  white-space: nowrap;
+  animation: fade-in 700ms ease calc(900ms + var(--i, 0) * 70ms) backwards;
+}
+.bl-detail {
+  margin-left: 22px;
+  font: 400 27px / 1 var(--gothic);
+  color: var(--ink-3);
+  white-space: nowrap;
+  animation: fade-in 700ms ease calc(1000ms + var(--i, 0) * 70ms) backwards;
+}
+.caveat-notes {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 620px;
+  display: grid;
+  gap: 18px;
+  animation: fade-in 900ms ease 1500ms backwards;
+}
+.caveat-note {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1.5px solid var(--line);
+  font: 400 26px / 1.45 var(--gothic);
+  color: var(--ink-3);
+}
+.caveat-swatch {
+  width: 22px;
+  height: 22px;
+  margin-top: 6px;
+  background: var(--amber-tint);
+}
+
+/* ---- By hour: the heat map --------------------------------------------------------------------------------- */
+.hm {
+  display: block;
+  overflow: visible;
+}
+.hm-name {
+  font: 400 32px / 1 var(--gothic);
+  fill: var(--ink-2);
+}
+.hm-name.is-caveat {
+  fill: var(--ink-3);
+}
+.hm-hour {
+  font: 400 28px / 1 var(--gothic);
+  fill: var(--ink-3);
+}
+.hm-cell {
+  animation: fade-in 800ms var(--soak) calc(300ms + var(--c, 0) * 28ms) backwards;
+}
+.hm-label {
+  font: 500 30px / 1 var(--mincho);
+  pointer-events: none;
+  animation: fade-in 800ms ease 1200ms backwards;
+}
+.hm-scale {
+  font: 400 24px / 1 var(--gothic);
+  fill: var(--ink-3);
+}
+
+/* ---- By day: a row per line, the week as a line, weekdays against the weekend ------------------------------ */
+.dd {
+  display: grid;
+  grid-template-columns: 200px 840px 1fr 1fr 1fr;
+}
+.dd-head {
+  display: contents;
+}
+.dd-head > div {
+  height: 58px;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid var(--line);
+  font: 400 26px / 1 var(--gothic);
+  color: var(--ink-3);
+}
+.dd-head .dd-num {
+  justify-content: flex-end;
+}
+.dd-days {
+  position: relative;
+}
+.dd-days span {
+  position: absolute;
+  bottom: 14px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.dd-row {
+  display: contents;
+}
+.dd-row > div {
+  height: 74px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1.5px solid var(--line);
+}
+.dd-name {
+  font: 400 32px / 1 var(--gothic);
+  color: var(--ink-2);
+}
+.dd-name.is-caveat {
+  color: var(--ink-3);
+}
+.dd-num {
+  justify-content: flex-end;
+  font: 500 36px / 1 var(--mincho);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.dd-row .dd-num {
+  animation: fade-in 700ms ease calc(700ms + var(--i, 0) * 60ms) backwards;
+}
+.dd-num.is-caveat {
+  color: var(--ink-3);
+}
+.dd-spark {
+  display: block;
+  overflow: visible;
+}
+.dd-line {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: draw 1100ms var(--soak) calc(400ms + var(--i, 0) * 60ms) backwards;
+}
+.dd-line.is-caveat {
+  stroke: var(--amber-tint);
+}
+.dd-dot {
+  fill: var(--amber);
+  stroke: var(--paper);
+  stroke-width: 2.5;
+  animation: fade-in 600ms ease calc(700ms + var(--i, 0) * 60ms) backwards;
+}
+.dd-dot.is-caveat {
+  fill: var(--amber-tint);
+}
+
+/* ---- Ask it twice: SQL next to MQL ------------------------------------------------------------------------- */
+.tw {
+  display: grid;
+  grid-template-columns: 1010px 1fr;
+  gap: 96px;
+  height: 100%;
+}
+.tw-table {
+  display: grid;
+  grid-template-columns: 210px 1fr 1fr 96px;
+  align-content: start;
+}
+.tw-table > div {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1.5px solid var(--line);
+}
+.tw-th {
+  font: 400 26px / 1 var(--gothic);
+  color: var(--ink-3);
+  align-items: flex-end !important;
+  padding-bottom: 14px;
+}
+.tw-th.num {
+  justify-content: flex-end;
+}
+.tw-th code {
+  font: 500 24px / 1 var(--mono);
+  color: var(--ink-2);
+  margin-left: 12px;
+}
+.tw-name {
+  font: 400 32px / 1 var(--gothic);
+  color: var(--ink-2);
+}
+.tw-num {
+  justify-content: flex-end;
+  font: 500 36px / 1 var(--mincho);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+  animation: fade-in 700ms ease calc(500ms + var(--i, 0) * 60ms) backwards;
+}
+.tw-num.mql {
+  animation-delay: calc(900ms + var(--i, 0) * 60ms);
+}
+.tw-ok {
+  justify-content: center;
+  color: var(--ink-2);
+}
+.tw-ok svg {
+  animation: fade-in 500ms ease calc(1300ms + var(--i, 0) * 60ms) backwards;
+}
+.tw-ok .tw-check {
+  stroke-dasharray: 1;
+  animation: draw 500ms var(--soak) calc(1300ms + var(--i, 0) * 60ms) backwards;
+}
+.tw-differs {
+  font: 400 24px / 1 var(--gothic);
+  color: var(--ink-3);
+}
+.tw-side {
+  padding-top: 4px;
+}
+.tw-stat {
+  font: 500 168px / 0.9 var(--mincho);
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.tw-stat small {
+  font-size: 0.42em;
+  color: var(--ink-3);
+  margin-left: 0.18em;
+}
+.tw-stat-label {
+  margin-top: 20px;
+  font: 400 32px / 1.3 var(--gothic);
+  color: var(--ink-2);
+}
+.tw-paths {
+  margin-top: 54px;
+  display: grid;
+  gap: 26px;
+}
+.tw-path {
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1.5px solid var(--line);
+  font: 400 26px / 1.45 var(--gothic);
+  color: var(--ink-3);
+}
+.tw-path b {
+  display: block;
+  margin-bottom: 6px;
+  font: 500 28px / 1.2 var(--mincho);
+  color: var(--ink);
+}
+
+/* ---- Live ------------------------------------------------------------------------------------------------- */
+.lv {
+  display: grid;
+  grid-template-columns: 1000px 1fr;
+  gap: 96px;
+  height: 100%;
+}
+.lv-stats {
+  display: flex;
+  gap: 88px;
+  margin-bottom: 36px;
+}
+.lv-stat b {
+  display: block;
+  font: 500 96px / 0.95 var(--mincho);
+  color: var(--ink);
+  font-weight: 500;
+}
+.lv-stat span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  font: 400 26px / 1 var(--gothic);
+  color: var(--ink-3);
+}
+.swatch {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.swatch.amber {
+  background: var(--amber);
+}
+.swatch.quiet {
+  background: var(--quiet);
+}
+.lv-row {
+  display: grid;
+  grid-template-columns: 170px 1fr 300px;
+  align-items: center;
+  height: 54px;
+}
+.lv-name {
+  font: 400 30px / 1 var(--gothic);
+  color: var(--ink-2);
+}
+.lv-track {
+  position: relative;
+  height: 26px;
+}
+.lv-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  transform-origin: left center;
+  animation: grow-x 1000ms var(--soak) calc(300ms + var(--i, 0) * 60ms) backwards;
+}
+.lv-ran {
+  background: var(--quiet);
+}
+.lv-ghost {
+  background: var(--amber);
+}
+.lv-count {
+  padding-left: 26px;
+  font: 400 26px / 1 var(--gothic);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.lv-count b {
+  font: 500 32px / 1 var(--mincho);
+  color: var(--ink);
+  margin-right: 8px;
+}
+.lv-side h2 {
+  margin: 0;
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid var(--line);
+  font: 400 26px / 1 var(--gothic);
+  color: var(--ink-3);
+}
+.lv-cells {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lv-cells li {
+  display: grid;
+  grid-template-columns: 130px 1fr auto;
+  align-items: baseline;
+  height: 48px;
+  padding-top: 11px;
+  border-bottom: 1.5px solid var(--line);
+  animation: fade-in 700ms ease calc(400ms + var(--i, 0) * 50ms) backwards;
+}
+.lv-cells .when {
+  font: 500 30px / 1 var(--mincho);
+  color: var(--ink);
+}
+.lv-cells .what {
+  font: 400 28px / 1 var(--gothic);
+  color: var(--ink-2);
+}
+.lv-cells .what small {
+  margin-left: 10px;
+  font-size: 22px;
+  color: var(--ink-3);
+}
+.lv-cells .gone {
+  font: 400 26px / 1 var(--gothic);
+  color: var(--ink-3);
+}
+.lv-cells .gone b {
+  font: 500 30px / 1 var(--mincho);
+  color: var(--ink);
+  margin-right: 6px;
+}
+.pulse {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  margin-right: 12px;
+  vertical-align: middle;
+  animation: pulse 2400ms ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* ---- Ask ---------------------------------------------------------------------------------------------------- */
+.ak {
+  display: grid;
+  grid-template-columns: 560px 1fr;
+  gap: 44px;
+  height: 100%;
+  padding-bottom: 4px;
+}
+.ak-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+}
+.ak-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 24px 30px 26px 34px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--sheet);
+  box-shadow: var(--shadow-sheet);
+  text-align: left;
+  font: 500 29px / 1.34 var(--mincho);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    box-shadow 600ms var(--soak),
+    transform 600ms var(--soak),
+    opacity 600ms var(--soak);
+  animation: soak 1000ms var(--soak) calc(400ms + var(--i, 0) * 110ms) backwards;
+}
+.ak-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22px;
+  bottom: 22px;
+  width: 4px;
+  border-radius: 0 2px 2px 0;
+  background: var(--amber);
+  transform: scaleY(0);
+  transition: transform 600ms var(--soak);
+}
+.ak-card:hover {
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
+}
+.ak-card.is-on {
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
+}
+.ak-card.is-on::before {
+  transform: scaleY(1);
+}
+.ak-card.is-dim {
+  opacity: 0.5;
+}
+.ak-card:focus-visible {
+  outline: 2px solid var(--ink-3);
+  outline-offset: 3px;
+}
+.ak-answer {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 36px 48px 28px;
+  border-radius: 14px;
+  background: var(--sheet);
+  box-shadow: var(--shadow-sheet);
+}
+.ak-chips {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 46px;
+  margin-bottom: 26px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  font: 500 23px / 1 var(--mono);
+  color: var(--ink-2);
+  white-space: nowrap;
+  animation: soak 700ms var(--soak) backwards;
+}
+.chip-tick {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+.chip.is-running .chip-tick {
+  animation: pulse 1000ms ease-in-out infinite;
+}
+.chip.is-waiting {
+  background: none;
+  box-shadow: none;
+  padding-left: 0;
+  font-family: var(--gothic);
+  font-size: 26px;
+  color: var(--ink-3);
+}
+.ak-text {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  font: 400 33px / 1.52 var(--mincho);
+  color: var(--ink);
+}
+.ak-text::-webkit-scrollbar {
+  display: none;
+}
+.ak-text p {
+  margin: 0 0 0.6em;
+}
+.ak-text p:last-child {
+  margin-bottom: 0;
+}
+.caret {
+  display: inline-block;
+  width: 3px;
+  height: 0.95em;
+  margin-left: 4px;
+  vertical-align: -0.12em;
+  background: var(--ink-2);
+  animation: pulse 1000ms steps(2, jump-none) infinite;
+}
+.ak-idle-title {
+  margin: 0;
+  font: 500 40px / 1.25 var(--mincho);
+  color: var(--ink);
+}
+.ak-idle-text {
+  margin: 18px 0 0;
+  max-width: 900px;
+  font: 400 28px / 1.5 var(--gothic);
+  color: var(--ink-3);
+}
+.ak-error {
+  font: 400 30px / 1.45 var(--gothic);
+  color: var(--ink-2);
+}
+.ak-status {
+  flex: none;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1.5px solid var(--line);
+  font: 400 23px / 1 var(--gothic);
+  color: var(--ink-3);
+}
+
+/* Motion is decoration: none when the viewer asks for less. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
