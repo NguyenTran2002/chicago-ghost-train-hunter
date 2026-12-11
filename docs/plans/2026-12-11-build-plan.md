@@ -102,22 +102,32 @@ trips have no rows vs 1.4 % from Howard (a feed coverage gap, not change-only wr
     - `match_rate(service_date, route_id, observed_ids, matched_ids, rate)`
   - `weekly_ghost_rate_sql(con, start="2026-12-05", end="2026-12-10") -> dict[str, float]` (route_id → rate, rounded to 6 places) — the SQL side of "ask it twice"
 
-- [ ] **Step 1: Write failing tests** in `tests/test_duck.py` against the fixtures:
+- [x] **Step 1: Write failing tests** in `tests/test_duck.py` against the fixtures:
   - `test_calendar_dates_remove_and_add` — a trip removed by a type-2 exception is not scheduled; one added by type 1 is.
   - `test_after_midnight_trip_stays_on_service_date` — `stop_times` 24:30–25:10 on 2026-12-05 → `service_date` 2026-12-05, `sched_start_ts` = epoch of 2026-12-06 00:30 CT.
   - `test_ghost_observed_excluded` — three scheduled trips: one seen → `observed`; one never seen → `ghost`; one never seen but inside a 10-minute poll gap → `excluded`.
   - `test_late_trip_is_observed` — seen 40 minutes after its scheduled end → `observed`.
   - `test_unmatched_realtime_trip_not_counted` — a realtime `trip_id` absent from `trips.txt` changes no `ghost_rates` number and shows in `match_rate` as unmatched.
   - `test_ghost_rate_formula` — 10 scheduled, 1 excluded, 2 ghosts → 2/9.
-- [ ] **Step 2:** `uv run pytest tests/test_duck.py -q` → fails (module missing).
-- [ ] **Step 3:** Implement `fetch.py`, `duck.py` and the `sql/` files (one view per file; `duck.py` reads and executes them).
-- [ ] **Step 4:** `uv run pytest -q` → all pass.
-- [ ] **Step 5: Real data and the go/no-go.** Run `fetch_gtfs()` and `fetch_archive` for 2026-12-04 to 12-10, then report (orchestrator reads it): the `match_rate` per line per day, the GTFS `calendar` coverage of 12-04 to 12-11, row counts per day, the outage windows found, and `weekly_ghost_rate_sql`. **Gate: if any line's match rate is below 90 %, stop and report before building anything more.**
-- [ ] **Step 6: Commit** (orchestrator): `git add src/ghost/fetch.py src/ghost/duck.py sql tests/test_duck.py tests/fixtures pyproject.toml uv.lock`
+- [x] **Step 2:** `uv run pytest tests/test_duck.py -q` → fails (module missing).
+- [x] **Step 3:** Implement `fetch.py`, `duck.py` and the `sql/` files (one view per file; `duck.py` reads and executes them).
+- [x] **Step 4:** `uv run pytest -q` → all pass.
+- [x] **Step 5: Real data and the go/no-go.** Run `fetch_gtfs()` and `fetch_archive` for 2026-12-04 to 12-10, then report (orchestrator reads it): the `match_rate` per line per day, the GTFS `calendar` coverage of 12-04 to 12-11, row counts per day, the outage windows found, and `weekly_ghost_rate_sql`. **Gate: if any line's match rate is below 90 %, stop and report before building anything more.**
+- [x] **Step 6: Commit** (orchestrator): `git add src/ghost/fetch.py src/ghost/duck.py sql tests/test_duck.py tests/fixtures pyproject.toml uv.lock`
 
 ---
 
-### Task 3: EDA notebook, findings and figures — Opus, effort xhigh (charts are taste work)
+### Task 3: EDA notebook, findings and figures — DONE (commit `bbf78c4`)
+
+As built: extra helper modules `src/ghost/eda.py` (the notebook's queries) and `src/ghost/charts.py` (the look and
+the six figures); `findings.json` has `twice.mql` filled. Headway: one station per line and direction, arrival by
+ASOF match with a 3-minute lead, gaps during outages dropped, vehicle `1000` (one id used on all lines) left out.
+Review approved; parked polish (optional, cheap, do it while building the deck): `line-by-hour.png` title omits
+Green's dark late-evening cells; "never ran" / "one wait in ten is twice" slightly overclaim (headway tails can be
+feed gaps); the notebook text says `mql` is null though `findings.json` now has it; `by_line_hour` includes cells
+under 12 trips that the figure hides.
+
+#### Original Task 3 text
 
 **Files:**
 - Create: `notebooks/eda.ipynb`, `src/ghost/findings.py`, `sql/headway_gaps.sql`, `app/findings.json`, `docs/figures/*.png`
@@ -129,16 +139,27 @@ trips have no rows vs 1.4 % from Howard (a feed coverage gap, not change-only wr
 - `sql/headway_gaps.sql`: a window function (`LAG` over arrivals at one station per line and direction) giving
   observed gap ÷ scheduled gap.
 
-- [ ] **Step 1:** Write `findings.py` with a test `tests/test_findings.py::test_findings_shape` (fixture connection from Task 2 tests; asserts every key above and that `by_line` rates equal `weekly_ghost_rate_sql`).
-- [ ] **Step 2:** `uv run pytest tests/test_findings.py -q` → fail, implement, pass.
-- [ ] **Step 3:** Notebook sections: data shape (rows per day and line), poll gaps and outage windows, distributions (trains in service by hour, observations per trip), missing values per column, outliers (trips seen once, position jumps), trip-id match rate, ghost rates (by line, line × hour heat map, day by day, weekday vs weekend), headway gaps, "what surprised us" (the feed labelling trains with another day's trip ids, e.g. G on Sat 12-05, which is why the rate is count-based; Yellow's Dempster coverage gap), and a hand check: three ghost cells traced to the raw positions (fewer trains than scheduled) and to `trips.txt` (scheduled). Run top to bottom with `uv run jupyter nbconvert --execute --to notebook --inplace notebooks/eda.ipynb`.
-- [ ] **Step 4:** Export the deck figures to `docs/figures/` (PNG, 16:9-friendly, credit line on each). Write `app/findings.json`.
-- [ ] **Step 5:** Scrub check: `grep -nE "mongodb|@|/Users/" notebooks/eda.ipynb` finds nothing private.
-- [ ] **Step 6: Commit** (orchestrator): notebook, `findings.py`, `sql/headway_gaps.sql`, `app/findings.json`, `docs/figures`, test.
+- [x] **Step 1:** Write `findings.py` with a test `tests/test_findings.py::test_findings_shape` (fixture connection from Task 2 tests; asserts every key above and that `by_line` rates equal `weekly_ghost_rate_sql`).
+- [x] **Step 2:** `uv run pytest tests/test_findings.py -q` → fail, implement, pass.
+- [x] **Step 3:** Notebook sections: data shape (rows per day and line), poll gaps and outage windows, distributions (trains in service by hour, observations per trip), missing values per column, outliers (trips seen once, position jumps), trip-id match rate, ghost rates (by line, line × hour heat map, day by day, weekday vs weekend), headway gaps, "what surprised us" (the feed labelling trains with another day's trip ids, e.g. G on Sat 12-05, which is why the rate is count-based; Yellow's Dempster coverage gap), and a hand check: three ghost cells traced to the raw positions (fewer trains than scheduled) and to `trips.txt` (scheduled). Run top to bottom with `uv run jupyter nbconvert --execute --to notebook --inplace notebooks/eda.ipynb`.
+- [x] **Step 4:** Export the deck figures to `docs/figures/` (PNG, 16:9-friendly, credit line on each). Write `app/findings.json`.
+- [x] **Step 5:** Scrub check: `grep -nE "mongodb|@|/Users/" notebooks/eda.ipynb` finds nothing private.
+- [x] **Step 6: Commit** (orchestrator): notebook, `findings.py`, `sql/headway_gaps.sql`, `app/findings.json`, `docs/figures`, test.
 
 ---
 
-### Task 4: Atlas loader, archive replay and the MQL path — Opus
+### Task 4: Atlas loader, archive replay and the MQL path — DONE (commit `c2b6478`)
+
+As built: SQL and MQL agree exactly on all 8 lines (`uv run python -m ghost.twice`). `store.py` gained
+`merge_trip_updates`, `write_polls` (batched) and `atlas_safe` (pymongo errors → `AtlasError` with class and code
+only); `process_poll` sorts rows by vehicle_id and carries `start_time`. Replay: 18,367 polls in 66 s, idempotent
+(skips polls already in `feed_health`); `ghost_train` ≈ 6 MB. Collector restarted on this code 13:52 CT. The thin-poll
+rule never fires this week (max 19 trips running at a < 10-vehicle poll on both paths), so both real outages are gaps.
+Parked review minors: trips are written before health, so a failed trip write drops that poll's health doc (a
+conservative gap); `polls` can over-count after a crash mid-batch (nothing reads it); no test of write order or
+upsert operators; schedule dates hard-coded 12-04..12-11.
+
+#### Original Task 4 text
 
 **Files:**
 - Create: `src/ghost/gtfs_py.py`, `src/ghost/load_atlas.py`, `src/ghost/mql.py`, `src/ghost/twice.py`
@@ -166,18 +187,18 @@ trips have no rows vs 1.4 % from Howard (a feed coverage gap, not change-only wr
     `app/findings.json` if it exists
   - `explain_summary(db) -> dict` — `executionStats` of one ghost query with and without the index: stage names,
     docs examined, ms; no hosts
-- [ ] **Step 1: Failing tests:** `test_scheduled_trips_py_matches_sql_on_fixture` (same rows as Task 2's view on the
+- [x] **Step 1: Failing tests:** `test_scheduled_trips_py_matches_sql_on_fixture` (same rows as Task 2's view on the
   shared fixture); `test_after_midnight_py`; `test_process_poll_keeps_first_row_start_time`;
   `test_pipeline_excludes_gap_windows` (asserts the pipeline contains the `$setWindowFields`/`$shift` gap stage
   with threshold 120 s and the `$lookup`).
-- [ ] **Step 2:** Run → fail. **Step 3:** Implement. **Step 4:** Run → pass.
-- [ ] **Step 5: Real run:** `load_scheduled` for 2026-12-04 to 12-11, `replay_archive` for the archive files, then
+- [x] **Step 2:** Run → fail. **Step 3:** Implement. **Step 4:** Run → pass.
+- [x] **Step 5: Real run:** `load_scheduled` for 2026-12-04 to 12-11, `replay_archive` for the archive files, then
   `twice_report`. **Every line must agree exactly**; if not, find and explain the difference (never force it).
   Note `feed_health` and `observed_trips` also hold the live collector's 12-11 documents (written since ~12:21 CT
   without `start_time`); they sit outside the window but affect the polled period's end, as the live Parquet parts
   do on the SQL side. Report sizes of the `ghost_train` collections (must stay under ~350 MB) and the
   `explain_summary`.
-- [ ] **Step 6: Commit** (orchestrator). The orchestrator then restarts the collector so live trips carry
+- [x] **Step 6: Commit** (orchestrator). The orchestrator then restarts the collector so live trips carry
   `start_time`.
 
 ---
@@ -190,8 +211,9 @@ trips have no rows vs 1.4 % from Howard (a feed coverage gap, not change-only wr
   index in `ensure_schema`)
 
 **Interfaces:**
-- Consumes: Atlas `scheduled_trips` (Task 4, includes 2026-12-11), `observed_trips` (with `start_time` after the
-  Task 4 restart; for 12-11 docs from before it, fall back to the live Parquet parts or skip and say so),
+- Consumes: Atlas `scheduled_trips` (Task 4, includes 2026-12-11), `observed_trips` (with `start_time` only for trips first
+  seen after the 13:52 CT restart; for 12-11 docs from before it, take `start_time` from the live Parquet parts
+  `data/live/positions/2026-12-11/` first sighting, or skip and say so),
   `feed_health`; the count-based definition in `docs/ghost-definition.md`.
 - Produces: `live_ghost_cells(scheduled: list[dict], observed: list[dict], outages: list[tuple[int, int]],
   now_ts: int, grace_s: int = 900) -> list[dict]` (pure: one doc per cell whose hour ended at least `grace_s` ago and

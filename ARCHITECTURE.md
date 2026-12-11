@@ -3,7 +3,7 @@
 The single source of truth for the design. Where code and this document disagree, fix one of them in
 the same change.
 
-Status: design approved 2026-12-11 (`docs/specs/2026-12-11-ghost-train-hunter-design.md`); sections below are filled in as each part is built. Until then the design doc is the reference.
+Status (2026-12-11 14:00 CT): collector live; SQL path, EDA and MQL path built and agreeing (Tasks 1–4 of `docs/plans/2026-12-11-build-plan.md`); live ghost cells, the app, deploy and README still to build. Design: `docs/specs/2026-12-11-ghost-train-hunter-design.md`; ghost rules: `docs/ghost-definition.md`.
 
 ## 1. Problem and audience
 
@@ -24,7 +24,17 @@ TBD: ingest, store, transform, query, serve. Each tool with one clear job and a 
 
 ## 4. Data model and contracts
 
-TBD.
+- **Raw positions (Parquet):** the archive's 15-column schema (`ghost.feed.POSITIONS_SCHEMA`), one file per day in
+  `data/archive/`, and the collector's 10-minute parts in `data/live/positions/YYYY-MM-DD/`. Not committed.
+- **DuckDB views** (`sql/`, registered by `ghost.duck.connect()`): positions, polls, scheduled_trips,
+  observed_trips (first sighting per (service_date, trip_id)), outage_windows, trip_status, hour_cells,
+  ghost_rates, match_rate, headway_gaps.
+- **Atlas `ghost_train`:** `feed_health` (one doc per poll: fetch_ts, ok, rail_vehicles, by_route; unique
+  fetch_ts), `observed_trips` (unique (service_date, trip_id); first_seen/last_seen, polls, route_id, direction_id,
+  start_time set on insert), `scheduled_trips` (unique (service_date, trip_id); 2026-12-04..11),
+  `positions_live` (TTL 24 h). About 6 MB.
+- **`app/findings.json`:** the aggregates the web app shows (shape in the plan's Task 3), written by
+  `ghost.findings.write_findings`; `twice` holds both paths' weekly rates.
 
 ## 5. Ghost detection
 
@@ -37,7 +47,13 @@ P 4.7 %, Pink 3.0 %, Red 7.9 %, Y 17.0 % (caveat, D11).
 
 ## 6. Checks
 
-TBD: numbers checked against the source; the key number computed two ways.
+- **Ask it twice (D8):** the weekly ghost rate per line from DuckDB SQL over the raw files equals, to 6 decimals and
+  in integer counts, the rate from the archive replayed through the collector's code into Atlas plus an MQL
+  aggregation (`uv run python -m ghost.twice`: all 8 equal).
+- **Hand checks:** three ghost cells rebuilt from the raw files match `hour_cells` exactly (Brown 12-08 7 AM 16/8/8,
+  Red 12-05 11 PM 6/2/4, Blue 12-10 9 PM 8/4/4; scheduled/ran/ghosts), in the EDA notebook.
+- **Match rate:** realtime trip ids found in the schedule on their service date, per line per day (diagnostic,
+  D9).
 
 ## 7. Serving and demo
 
@@ -60,6 +76,8 @@ Each entry: number, date, the decision, why, and whether it is locked.
 | D9 | 2026-12-11 | **Ghost rates are count-based**: per (service date, line, direction, start hour), ghosts = max(0, scheduled − trains that ran), each realtime trip counted once at its first sighting, whatever its trip id. Per-trip matching stays as a diagnostic (`trip_status`, `match_rate`). Exact rules: `docs/ghost-definition.md`. | The feed sometimes labels running trains with another day's trip ids (G on Sat 12-05: 58.8 % of ids matched; Blue on Mon 12-07: 88.9 %), which per-trip matching counts as ghosts (G Saturday read 45 %; count-based 9.6 %). Cost: a ghost and an extra train in the same hour cancel, so the rate is a lower bound. Nguyen's call. | Yes |
 | D10 | 2026-12-11 | **Coverage rule:** only trips whose scheduled window touches the polled period count, and a trip not wholly inside it is excluded (its cell excluded whole). | Without it the whole GTFS calendar, the hours before the archive starts and the rest of today would count as ghosts. Exclusion depends on the schedule only, so it cannot bias the rate. | No |
 | D11 | 2026-12-11 | **Yellow is reported with a caveat**, not dropped: 34 % of Dempster-origin trips have no rows against 1.4 % from Howard, a feed coverage gap on the Skokie branch rather than missing trains. | Honest and costs nothing; the caveat travels in `findings.json` and on the slide. | No |
+| D12 | 2026-12-11 | **Headway gaps** (the window-function query): one busy station per line and direction; an arrival is the first position row matched to a scheduled arrival by ASOF join with a 3-minute lead; gaps that touch an outage are dropped; vehicle `1000` (one id the feed uses on every line) is left out. | Simple and explainable; a late train can be matched slightly off, which only blurs the tail. | No |
+| D13 | 2026-12-11 | **The thin-poll outage rule stays although it never fires this week** (max 19 trips running at a poll with < 10 vehicles; threshold 20). Both real outages (240 s on 12-09, 330 s on 12-10) are gaps. Both paths implement it and a unit test pins it. | It guards the live day and any future week; removing it would change the definition for no gain. | No |
 
 ## 9. Open items
 
