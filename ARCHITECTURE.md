@@ -57,7 +57,25 @@ P 4.7 %, Pink 3.0 %, Red 7.9 %, Y 17.0 % (caveat, D11).
 
 ## 7. Serving and demo
 
-TBD.
+One container on Cloud Run (`Dockerfile`: a Node stage builds the React front end in `app/web`; the Python stage runs
+FastAPI with the read-only MongoDB MCP server installed). It scales to zero.
+
+| Endpoint | What it returns |
+| --- | --- |
+| `GET /api/findings` | `app/findings.json` (DuckDB results for 2026-12-05..10) |
+| `GET /api/config` | the deck origins allowed to drive the page, and the 4 question cards |
+| `GET /api/live` | today's live ghost cells from Atlas `live_ghosts`, summed per line, plus the latest `feed_health` (cached 30 s; 503 when Atlas is down) |
+| `POST /api/ask` | the agent's answer as server-sent events (`tool`, `text`, `done`, `error`); needs the `X-Ask-Token` header, capped per hour |
+
+**The agent** (`src/ghost/agent.py`) is a hand-written tool loop: it lists the MCP server's tools, hides the
+connection and admin ones, and lets Claude Haiku 5.5 (effort `xhigh`, adaptive thinking) call them for up to 8
+rounds, then answer in under 120 words. Every run has deadlines (60 s per tool call, 150 s overall), so it always
+ends with an answer or a calm error. The MCP server runs `--readOnly` on a database user that can only read
+`ghost_train`.
+
+**Demo mode** (`app/web/src/demo.ts`): the page shows one panel at a time. A slide deck that embeds it in an iframe
+sends `postMessage` commands (`show` a panel, `ask` a card, `reset`, and the ask `token`); the page answers `ready`
+and `answer-done`. Messages from origins not in `DECK_ORIGINS` are ignored. The token is kept in memory only.
 
 ## 8. Decision log
 
@@ -78,6 +96,10 @@ Each entry: number, date, the decision, why, and whether it is locked.
 | D11 | 2026-12-11 | **Yellow is reported with a caveat**, not dropped: 34 % of Dempster-origin trips have no rows against 1.4 % from Howard, a feed coverage gap on the Skokie branch rather than missing trains. | Honest and costs nothing; the caveat travels in `findings.json` and on the slide. | No |
 | D12 | 2026-12-11 | **Headway gaps** (the window-function query): one busy station per line and direction; an arrival is the first position row matched to a scheduled arrival by ASOF join with a 3-minute lead; gaps that touch an outage are dropped; vehicle `1000` (one id the feed uses on every line) is left out. | Simple and explainable; a late train can be matched slightly off, which only blurs the tail. | No |
 | D13 | 2026-12-11 | **The thin-poll outage rule stays although it never fires this week** (max 19 trips running at a poll with < 10 vehicles; threshold 20). Both real outages (240 s on 12-09, 330 s on 12-10) are gaps. Both paths implement it and a unit test pins it. | It guards the live day and any future week; removing it would change the definition for no gain. | No |
+| D14 | 2026-12-11 | **The app's API and the deck contract are fixed in one place** before the backend and front end were built in parallel: `/api/live` is built from `live_ghosts` (per-line sums plus the latest cells), and a rehearsal token may only come in the URL fragment (`#token=`), never the query string. | Two builders could not drift; a query string lands in request logs. | No |
+| D15 | 2026-12-11 | **The agent is our own tool loop**, not a framework: Anthropic SDK + the `mcp` stdio client, deadlines on every step, connection tools hidden. | Small, testable with fakes, and it cannot hang on stage. | No |
+| D16 | 2026-12-11 | **Hosting:** Cloud Run in its own project, **always scaled to zero** (minimum instances 0, recording included; the lead's rule), maximum 1. The talk's deck runs on a plain Cloud Run address without a password for the recording only, so the ask token it hands the app is public while it is up: the hourly cap (30) bounds the cost, and the token is rotated when the deck is taken down. | Free tier and trial credits only; the cap and the short window keep the risk to cents. | No |
+| D17 | 2026-12-11 | **The demo question is card 2** (Blue Line, Sunday 2026-12-06): a fixed past day, so the agent's answer can be checked against DuckDB on stage (328 scheduled, 69 never ran, 21.0 % in both). | The AI step's output is checked, not trusted. | No |
 
 ## 9. Open items
 

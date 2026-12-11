@@ -238,7 +238,7 @@ Parked minors: yesterday's late cells are not finalized after midnight; no failu
 
 ---
 
-### Task 6: App backend and the agent — Opus
+### Task 6: App backend and the agent — DONE (commit `bcf3564`)
 
 **Files:**
 - Create: `src/ghost/agent.py`, `src/ghost/app.py`, `Dockerfile`, `.dockerignore`
@@ -254,15 +254,15 @@ Parked minors: yesterday's late cells are not finalized after midnight; no failu
   - `POST /api/ask` body `{question: str}` header `X-Ask-Token` (env `ASK_TOKEN`) → `text/event-stream` of JSON events `{"type":"tool","name":str,"summary":str}`, `{"type":"text","delta":str}`, `{"type":"done"}`, `{"type":"error","message":str}`; 401 without/with wrong token; 429 above `ASK_CAP_PER_HOUR` (default 30) per instance
   - `/` and assets: the built front end from `app/web/dist`
   - `run_agent(question: str, *, client=None, mcp_session=None) -> AsyncIterator[dict]` in `agent.py`: stdio MCP client to `npx -y mongodb-mcp-server@3.5.0 --readOnly` with `MDB_MCP_CONNECTION_STRING` from `MONGODB_URI_READONLY` in the child env only; tools listed from the server become Claude tools; manual streaming tool loop, `claude-haiku-5-5`, effort `xhigh`, at most 8 tool rounds, tool results truncated to 20 000 chars; every tool call gets `connectionId: "preconfigured"` if the tool takes one; system prompt names the database, the collections and their fields, and the ghost definition (spec §7), and tells it to answer in ≤ 120 words with the numbers it found.
-- [ ] **Step 1: Failing tests:** `test_ask_requires_token` (401), `test_ask_rate_cap` (429 after cap), `test_findings_served`, `test_config_lists_origins`, `test_agent_loop_with_fakes` (fake client returns one tool_use then text; fake MCP session returns a result; events are tool → text → done), `test_agent_error_event` (fake MCP raises → one `error` event, no traceback text).
-- [ ] **Step 2–4:** fail → implement → pass.
-- [ ] **Step 5:** Local real check (one question, < 1 cent): `uv run uvicorn ghost.app:app` and `curl -N` `/api/ask` with the token; report the event sequence (no secrets).
-- [ ] **Step 6:** `Dockerfile`: Python 3.12 slim + Node 20 (for `npx`), pre-install `mongodb-mcp-server@3.5.0`, `uv sync --frozen --no-dev`, copy `app/web/dist` and `app/findings.json`, run uvicorn on `$PORT`. `docker build` succeeds locally (if Docker is available; otherwise Cloud Build in Task 8).
-- [ ] **Step 7: Commit** (orchestrator).
+- [x] **Step 1: Failing tests:** `test_ask_requires_token` (401), `test_ask_rate_cap` (429 after cap), `test_findings_served`, `test_config_lists_origins`, `test_agent_loop_with_fakes` (fake client returns one tool_use then text; fake MCP session returns a result; events are tool → text → done), `test_agent_error_event` (fake MCP raises → one `error` event, no traceback text).
+- [x] **Step 2–4:** fail → implement → pass.
+- [x] **Step 5:** Local real check (one question, < 1 cent): `uv run uvicorn ghost.app:app` and `curl -N` `/api/ask` with the token; report the event sequence (no secrets).
+- [x] **Step 6:** `Dockerfile`: Python 3.12 slim + Node 20 (for `npx`), pre-install `mongodb-mcp-server@3.5.0`, `uv sync --frozen --no-dev`, copy `app/web/dist` and `app/findings.json`, run uvicorn on `$PORT`. `docker build` succeeds locally (if Docker is available; otherwise Cloud Build in Task 8).
+- [x] **Step 7: Commit** (orchestrator).
 
 ---
 
-### Task 7: App front end and demo mode — Opus, effort xhigh
+### Task 7: App front end and demo mode — DONE (commit `fb52bcf`)
 
 **Files:**
 - Create: `app/web/` (Vite + React + TS): `src/App.tsx`, `src/panels/Findings.tsx`, `src/panels/Live.tsx`, `src/panels/Ask.tsx`, `src/demo.ts`, `src/api.ts`, `src/styles.css`; Test: `app/web/src/demo.test.ts`
@@ -273,21 +273,21 @@ Parked minors: yesterday's late cells are not finalized after midnight; no failu
   - deck → app (`window.postMessage`), all with `source: "ghost-deck"`: `{type:"token", token}`, `{type:"show", panel:"findings"|"heatmap"|"days"|"twice"|"live"|"ask"}`, `{type:"ask", card: number}`, `{type:"reset"}`
   - app → deck (`window.parent.postMessage`), `source: "ghost-app"`: `{type:"ready"}`, `{type:"answer-done", card}`
   - messages from origins not in `/api/config.deck_origins` are ignored; with no parent frame the app is fully usable by mouse.
-- [ ] **Step 1: Failing tests** (vitest) for `demo.ts`: `ignores unlisted origin`, `ask message clicks the card` (calls the ask handler with card 2's question), `token message stores token in memory only` (not localStorage).
-- [ ] **Step 2–4:** fail → implement → pass (`npm test`).
-- [ ] **Step 5:** Build the page: one 16:9 page; Findings (ghost rate by line bars, line × hour heat map, day-by-day lines, weekday/Sat/Sun), "Ask it twice" panel (SQL vs MQL per line with a ✓), Live panel (polls `/api/live` every 30 s), Ask panel (cards, streamed answer, tool-call chips). Look: the deck's paper look (lead's decision: reuse NACK Inc's design guide `deck/LOOK.md` and tokens `web/src/theme.css` from the NACK Inc talk app, path in the orchestrator's brief), with Ghost Train's own single accent, the proposal's amber, instead of NACK's accents; CTA credit line visible. `npm run build` → `app/web/dist`.
-- [ ] **Step 6:** Screenshot check at 1920×1080 and 1280×720 in a browser; report what it looks like.
-- [ ] **Step 7: Commit** (orchestrator; `dist/` is ignored, built in the image).
+- [x] **Step 1: Failing tests** (vitest) for `demo.ts`: `ignores unlisted origin`, `ask message clicks the card` (calls the ask handler with card 2's question), `token message stores token in memory only` (not localStorage).
+- [x] **Step 2–4:** fail → implement → pass (`npm test`).
+- [x] **Step 5:** Build the page: one 16:9 page; Findings (ghost rate by line bars, line × hour heat map, day-by-day lines, weekday/Sat/Sun), "Ask it twice" panel (SQL vs MQL per line with a ✓), Live panel (polls `/api/live` every 30 s), Ask panel (cards, streamed answer, tool-call chips). Look: the deck's paper look (lead's decision: reuse NACK Inc's design guide `deck/LOOK.md` and tokens `web/src/theme.css` from the NACK Inc talk app, path in the orchestrator's brief), with Ghost Train's own single accent, the proposal's amber, instead of NACK's accents; CTA credit line visible. `npm run build` → `app/web/dist`.
+- [x] **Step 6:** Screenshot check at 1920×1080 and 1280×720 in a browser; report what it looks like.
+- [x] **Step 7: Commit** (orchestrator; `dist/` is ignored, built in the image).
 
 ---
 
-### Task 8: Deploy to Cloud Run — orchestrator (main session)
+### Task 8: Deploy to Cloud Run — DONE (`a84fef7`; Node 22 build stage, `.gcloudignore`)
 
-- [ ] Create a new GCP project (generic id; never written into the repo), link the billing account the lead chose, enable Cloud Run, Cloud Build, Artifact Registry, Secret Manager.
-- [ ] Secrets: `MONGODB_URI_READONLY`, `ANTHROPIC_API_KEY`, `ASK_TOKEN` (fresh random). Env: `DECK_ORIGINS`, `ASK_CAP_PER_HOUR`.
-- [ ] Build with Cloud Build, deploy (`--max-instances 1`, `--min-instances 0`, allow unauthenticated: the agent is token-gated).
-- [ ] Check `/api/findings`, `/api/live`, one real `/api/ask`; check for leftovers after any failed create.
-- [ ] Record the URL and project in `notes/handoff.md` (private), never in the repo.
+- [x] Create a new GCP project (generic id; never written into the repo), link the billing account the lead chose, enable Cloud Run, Cloud Build, Artifact Registry, Secret Manager.
+- [x] Secrets: `MONGODB_URI_READONLY`, `ANTHROPIC_API_KEY`, `ASK_TOKEN` (fresh random). Env: `DECK_ORIGINS`, `ASK_CAP_PER_HOUR`.
+- [x] Build with Cloud Build, deploy (`--max-instances 1`, `--min-instances 0`, allow unauthenticated: the agent is token-gated).
+- [x] Check `/api/findings`, `/api/live`, one real `/api/ask`; check for leftovers after any failed create.
+- [x] Record the URL and project in `notes/handoff.md` (private), never in the repo.
 
 ---
 
