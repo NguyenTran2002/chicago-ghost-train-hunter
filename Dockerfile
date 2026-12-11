@@ -2,14 +2,14 @@
 # read-only MongoDB MCP server (Node) for the agent. Secrets come from the environment at run time, never the image.
 
 # Stage 1: build the front end (app/web -> app/web/dist).
-FROM node:20-slim AS web
+FROM node:22-slim AS web
 WORKDIR /web
 COPY app/web/package.json app/web/package-lock.json ./
 RUN npm ci
 COPY app/web/ ./
 RUN npm run build
 
-# Stage 2: Python 3.12 + Node 20 (for the MCP server) + the app.
+# Stage 2: Python 3.12 + Node 22 (for the MCP server) + the app.
 FROM python:3.12-slim
 COPY --from=web /usr/local/bin/node /usr/local/bin/node
 COPY --from=web /usr/local/lib/node_modules /usr/local/lib/node_modules

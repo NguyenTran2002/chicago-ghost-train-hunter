@@ -1,0 +1,7 @@
+# Cloud Build upload: send only what the Dockerfile needs (never secrets, data or local workspaces).
+.gcloudignore
+.git
+.superpowers/
+notebooks/
+docs/
+#!include:.gitignore
