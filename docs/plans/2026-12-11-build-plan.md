@@ -291,15 +291,15 @@ Parked minors: yesterday's late cells are not finalized after midnight; no failu
 
 ---
 
-### Task 9: README, MCP launcher, leak scan — Sonnet
+### Task 9: README, MCP launcher, leak scan — DONE
 
 **Files:**
 - Modify: `README.md`, `.env.example` (add `CTA_GTFS_RT_KEY`, `ASK_TOKEN`, `ASK_CAP_PER_HOUR`, `DECK_ORIGINS`)
 - Create: `scripts/mcp-mongodb-readonly.sh`, `.mcp.json.example`
 
-- [ ] README: the problem and audience; the architecture diagram (Mermaid, matching spec §6); data sources with size/rate and terms; how to run each stage (`uv run python -m ghost.collector`, fetch, `connect`/notebook, `load_atlas`, `twice`, app, Docker); "Ask it in plain English" (Claude Code + the MCP launcher, example questions); findings summary with two figures; "why one machine is enough"; credit line.
-- [ ] Leak scan of the repo (adapt the course toolkit's `leakscan.sh`, patterns built at run time from `.env`, never written to a tracked file); zero hits.
-- [ ] **Commit** (orchestrator).
+- [x] README: the problem and audience; the architecture diagram (Mermaid, matching spec §6); data sources with size/rate and terms; how to run each stage (`uv run python -m ghost.collector`, fetch, `connect`/notebook, `load_atlas`, `twice`, app, Docker); "Ask it in plain English" (Claude Code + the MCP launcher, example questions); findings summary with two figures; "why one machine is enough"; credit line.
+- [x] Leak scan of the repo (adapt the course toolkit's `leakscan.sh`, patterns built at run time from `.env`, never written to a tracked file); zero hits.
+- [x] **Commit** (orchestrator).
 
 ---
 
