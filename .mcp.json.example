@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mongodb": {
+      "command": "bash",
+      "args": ["scripts/mcp-mongodb-readonly.sh"]
+    }
+  }
+}
