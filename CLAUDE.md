@@ -17,6 +17,9 @@ diagram, the data sources and how to run the pipeline.
   commit messages. Values live in the git-ignored `.env`; `.env.example` holds names only. Scan the
   staged diff before every commit, and check notebook outputs and saved query results too:
   `explain` output, error messages and cloud CLI output often carry hosts and project ids.
+- **The CTA key travels in the query string** (`?key=…`). Call the API over HTTPS only, and never
+  log or raise a request URL: HTTP client errors (for example `requests` exceptions) include the full
+  URL, so catch them and log the endpoint name and status code without the URL.
 - **No raw CTA data in the repo.** The README says where the data comes from and how to fetch it.
   The CTA's credit line ("Data provided by Chicago Transit Authority") stays on anything that shows
   the data.
