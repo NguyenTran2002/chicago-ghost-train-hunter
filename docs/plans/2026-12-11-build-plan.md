@@ -38,8 +38,14 @@ pytest, vitest.
 
 1. **A feed gap mid-day** (collector stopped, archive poll failures): trips scheduled inside the gap are
    *excluded*, never ghosts. Tests in Tasks 2 and 4.
-2. **A realtime `trip_id` absent from the schedule:** counted as "unmatched" in EDA, never as observed for some
-   other trip and never as a ghost. Test in Task 2.
+2. **A realtime `trip_id` absent from the schedule, or another day's id** (the feed does this: G on Sat 12-05
+   carried weekday ids): counted as a train that ran in its own hour cell, shown as "unmatched" in the match-rate
+   EDA, never a ghost. Test in Task 2 (`test_unmatched_realtime_trip_counts_as_ran_in_its_cell`).
+
+**Ghost rates are count-based (D9, 2026-12-11 13:00):** per cell (service_date, route_id, direction_id,
+start_hour), ghosts = max(0, scheduled − ran), each realtime trip id counted once, in the cell of its first
+sighting (min fetch_ts, ties by min vehicle_id in string order). A cell touching an outage or the edge of the
+polled period is excluded whole. The exact definitions both paths copy: `docs/ghost-definition.md`.
 3. **After-midnight trips** (GTFS `25:10:00`, realtime `start_date` of the previous day) belong to the previous
    service date. Tests in Tasks 2 and 4.
 4. **Agent failure or an unanswerable question** (MCP server down, Anthropic error, off-topic or write request):
@@ -62,7 +68,18 @@ Parquet parts `data/live/positions/YYYY-MM-DD/part-*.parquet`.
 
 ---
 
-### Task 2: Data fetch and the DuckDB ghost core (SQL path) — Opus
+### Task 2: Data fetch and the DuckDB ghost core (SQL path) — DONE (commit `7450e0d`)
+
+As built (supersedes the text below where they differ): count-based rates per `docs/ghost-definition.md`; extra
+views `polls` and `hour_cells` (service_date, route_id, direction_id, start_hour, day_type, scheduled, ran, ghosts,
+extra, excluded); `ghost_rates` gains `extra` and covers only the analysis window (`analysis_window` table from
+`config.ANALYSIS_START/END`); `trip_status` is a per-trip ID diagnostic; `observed_trips` carries the first
+sighting's route_id, direction_id, start_time. Match rate: every line ≥ 92 % over the week; G Sat 12-05 58.8 % and
+Blue Mon 12-07 88.9 % (feed mislabelled trip ids, which is why D9). Weekly SQL rates: Blue 0.126244, Brn 0.116685,
+G 0.073343, Org 0.055128, P 0.046889, Pink 0.029674, Red 0.078587, Y 0.169753. Yellow caveat: 34 % of Dempster-origin
+trips have no rows vs 1.4 % from Howard (a feed coverage gap, not change-only writing).
+
+#### Original Task 2 text
 
 **Files:**
 - Create: `src/ghost/fetch.py`, `src/ghost/duck.py`, `sql/scheduled_trips.sql`, `sql/observed_trips.sql`,
@@ -108,13 +125,13 @@ Parquet parts `data/live/positions/YYYY-MM-DD/part-*.parquet`.
 **Interfaces:**
 - Consumes: `connect()`, the views and `weekly_ghost_rate_sql` (Task 2).
 - Produces: `build_findings(con) -> dict` and `write_findings(path=Path("app/findings.json"))`. Shape:
-  `{generated_at, window: {from, to}, by_line: [{route_id, scheduled, observed, ghosts, excluded, ghost_rate}], by_line_hour: [{route_id, hour, ghost_rate, scheduled}], by_day: [{service_date, route_id, ghost_rate}], by_day_type: [{day_type, route_id, ghost_rate}], headway: [{route_id, p50_ratio, p90_ratio}], twice: {sql: {route_id: rate}, mql: null}, credit: "Data provided by Chicago Transit Authority"}`
+  `{generated_at, window: {from, to}, by_line: [{route_id, scheduled, observed, ghosts, excluded, extra, ghost_rate}], by_line_hour: [{route_id, hour, ghost_rate, scheduled}], by_day: [{service_date, route_id, ghost_rate}], by_day_type: [{day_type, route_id, ghost_rate}], match_rate: [{route_id, rate}], headway: [{route_id, p50_ratio, p90_ratio}], caveats: [{route_id, note}], twice: {sql: {route_id: rate}, mql: null}, credit: "Data provided by Chicago Transit Authority"}` — all from `ghost_rates` (count-based, `docs/ghost-definition.md`); `caveats` carries the Yellow feed-coverage note (Dempster-origin trips missing from the feed).
 - `sql/headway_gaps.sql`: a window function (`LAG` over arrivals at one station per line and direction) giving
   observed gap ÷ scheduled gap.
 
 - [ ] **Step 1:** Write `findings.py` with a test `tests/test_findings.py::test_findings_shape` (fixture connection from Task 2 tests; asserts every key above and that `by_line` rates equal `weekly_ghost_rate_sql`).
 - [ ] **Step 2:** `uv run pytest tests/test_findings.py -q` → fail, implement, pass.
-- [ ] **Step 3:** Notebook sections: data shape (rows per day and line), poll gaps and outage windows, distributions (trains in service by hour, observations per trip), missing values per column, outliers (trips seen once, position jumps), trip-id match rate, ghost rates (by line, line × hour heat map, day by day, weekday vs weekend), headway gaps, "what surprised us", and a hand check: three flagged ghosts traced to the raw positions (no rows) and to `trips.txt` (scheduled). Run top to bottom with `uv run jupyter nbconvert --execute --to notebook --inplace notebooks/eda.ipynb`.
+- [ ] **Step 3:** Notebook sections: data shape (rows per day and line), poll gaps and outage windows, distributions (trains in service by hour, observations per trip), missing values per column, outliers (trips seen once, position jumps), trip-id match rate, ghost rates (by line, line × hour heat map, day by day, weekday vs weekend), headway gaps, "what surprised us" (the feed labelling trains with another day's trip ids, e.g. G on Sat 12-05, which is why the rate is count-based; Yellow's Dempster coverage gap), and a hand check: three ghost cells traced to the raw positions (fewer trains than scheduled) and to `trips.txt` (scheduled). Run top to bottom with `uv run jupyter nbconvert --execute --to notebook --inplace notebooks/eda.ipynb`.
 - [ ] **Step 4:** Export the deck figures to `docs/figures/` (PNG, 16:9-friendly, credit line on each). Write `app/findings.json`.
 - [ ] **Step 5:** Scrub check: `grep -nE "mongodb|@|/Users/" notebooks/eda.ipynb` finds nothing private.
 - [ ] **Step 6: Commit** (orchestrator): notebook, `findings.py`, `sql/headway_gaps.sql`, `app/findings.json`, `docs/figures`, test.
@@ -125,37 +142,67 @@ Parquet parts `data/live/positions/YYYY-MM-DD/part-*.parquet`.
 
 **Files:**
 - Create: `src/ghost/gtfs_py.py`, `src/ghost/load_atlas.py`, `src/ghost/mql.py`, `src/ghost/twice.py`
-- Modify: `src/ghost/store.py` (`write_poll` gains `positions: bool = True`)
+- Modify: `src/ghost/stream.py` (trip updates carry `start_time`; within a poll a trip's first row in row order
+  wins), `src/ghost/store.py` (`write_poll` gains `positions: bool = True`; `$setOnInsert` `start_time` with
+  route_id/direction_id; validator allows `start_time`)
 - Test: `tests/test_gtfs_py.py`, `tests/test_mql.py` (pure parts; pipeline built as data and asserted on)
 
 **Interfaces:**
-- Consumes: `process_poll`, `write_poll`, `ensure_schema` (Task 1); `data/gtfs`, `data/archive` (Task 2); `weekly_ghost_rate_sql` (Task 2).
+- Consumes: `process_poll`, `write_poll`, `ensure_schema` (Task 1); `data/gtfs`, `data/archive` (Task 2);
+  `weekly_ghost_rate_sql` (Task 2); the definition in `docs/ghost-definition.md` (binding, count-based).
 - Produces:
-  - `scheduled_trips_py(gtfs_dir: Path, service_date: str) -> list[dict]` — **plain Python (csv), no DuckDB**, same fields and rules as the SQL view
-  - `load_scheduled(db, gtfs_dir, dates: list[str]) -> int` — collection `scheduled_trips` with a `$jsonSchema` validator, unique index `(service_date, trip_id)`, index `(service_date, route_id)`; idempotent upserts
-  - `replay_archive(db, paths: list[Path]) -> int` — rail rows grouped by `fetch_ts`, each group through `process_poll(fetch_ts, True, rows)` then `write_poll(db, result, positions=False)`
-  - `ghost_rate_pipeline(start: str, end: str) -> list[dict]` (the MQL aggregation as data: outage windows from `feed_health` via `$setWindowFields` + `$shift`, then `scheduled_trips` `$lookup` to `observed_trips`, exclusion, `$group` by route) and `weekly_ghost_rate_mql(db, start, end) -> dict[str, float]`
-  - `twice_report(con, db) -> list[dict]` — per line: sql, mql, equal (bool); writes `twice.mql` into `app/findings.json`
-  - `explain_summary(db) -> dict` — `executionStats` of one ghost query with and without the index: stage names, docs examined, ms; no hosts
-- [ ] **Step 1: Failing tests:** `test_scheduled_trips_py_matches_sql_on_fixture` (same rows as Task 2's view on the shared fixture); `test_after_midnight_py`; `test_pipeline_excludes_gap_windows` (asserts the pipeline contains the `$setWindowFields`/`$shift` gap stage with threshold 120 s and the `$lookup`).
+  - `scheduled_trips_py(gtfs_dir: Path, service_date: str) -> list[dict]` — **plain Python (csv), no DuckDB**, same
+    fields and rules as the SQL `scheduled_trips` view
+  - `load_scheduled(db, gtfs_dir, dates: list[str]) -> int` — collection `scheduled_trips` with a `$jsonSchema`
+    validator, unique index `(service_date, trip_id)`, index `(service_date, route_id)`; idempotent upserts
+  - `replay_archive(db, paths: list[Path]) -> int` — ALL rows grouped by `fetch_ts` (bus-only polls still emit a
+    `feed_health` poll), each group's rail rows sorted by `vehicle_id` (string) through
+    `process_poll(fetch_ts, True, rows)` then `write_poll(db, result, positions=False)`, in `fetch_ts` order
+  - `ghost_rate_pipeline(start: str, end: str) -> list[dict]` (the MQL aggregation as data: gap windows from
+    `feed_health` via `$setWindowFields` + `$shift` (> 120 s), thin polls, coverage, exclusion, then cells:
+    scheduled per cell, `$lookup` to `observed_trips` first-sighting cells, ghosts = max(0, scheduled − ran),
+    `$group` by route) and `weekly_ghost_rate_mql(db, start, end) -> dict[str, float]` (rounded to 6 places)
+  - `twice_report(con, db) -> list[dict]` — per line: sql, mql, equal (bool); writes `twice.mql` into
+    `app/findings.json` if it exists
+  - `explain_summary(db) -> dict` — `executionStats` of one ghost query with and without the index: stage names,
+    docs examined, ms; no hosts
+- [ ] **Step 1: Failing tests:** `test_scheduled_trips_py_matches_sql_on_fixture` (same rows as Task 2's view on the
+  shared fixture); `test_after_midnight_py`; `test_process_poll_keeps_first_row_start_time`;
+  `test_pipeline_excludes_gap_windows` (asserts the pipeline contains the `$setWindowFields`/`$shift` gap stage
+  with threshold 120 s and the `$lookup`).
 - [ ] **Step 2:** Run → fail. **Step 3:** Implement. **Step 4:** Run → pass.
-- [ ] **Step 5: Real run:** `load_scheduled` for 2026-12-04 to 12-11, `replay_archive` for the archive files, then `twice_report`. **Every line must agree exactly**; if not, find and explain the difference (never force it). Report sizes of the `ghost_train` collections (must stay under ~350 MB) and the `explain_summary`.
-- [ ] **Step 6: Commit** (orchestrator).
+- [ ] **Step 5: Real run:** `load_scheduled` for 2026-12-04 to 12-11, `replay_archive` for the archive files, then
+  `twice_report`. **Every line must agree exactly**; if not, find and explain the difference (never force it).
+  Note `feed_health` and `observed_trips` also hold the live collector's 12-11 documents (written since ~12:21 CT
+  without `start_time`); they sit outside the window but affect the polled period's end, as the live Parquet parts
+  do on the SQL side. Report sizes of the `ghost_train` collections (must stay under ~350 MB) and the
+  `explain_summary`.
+- [ ] **Step 6: Commit** (orchestrator). The orchestrator then restarts the collector so live trips carry
+  `start_time`.
 
 ---
 
-### Task 5: Live ghost candidates in the stream — Sonnet
+### Task 5: Live ghost cells in the stream — Sonnet
 
 **Files:**
 - Create: `src/ghost/live.py`; Test: `tests/test_live.py`
-- Modify: `src/ghost/collector.py` (call every 10th poll), `src/ghost/store.py` (`live_ghosts` collection and index in `ensure_schema`)
+- Modify: `src/ghost/collector.py` (call every 10th poll), `src/ghost/store.py` (`live_ghosts` collection and
+  index in `ensure_schema`)
 
 **Interfaces:**
-- Consumes: Atlas `scheduled_trips` (Task 4, includes 2026-12-11), `observed_trips`, `feed_health`.
-- Produces: `live_ghost_ops(scheduled: list[dict], observed_ids: set[str], outages: list[tuple[int, int]], now_ts: int, grace_s: int = 900) -> tuple[list[dict], list[str]]` (pure: candidates to upsert, trip_ids to clear) and `detect_live_ghosts(db, service_date: str, now_ts: int) -> int`. `live_ghosts` docs: `{service_date, trip_id, route_id, direction_id, sched_start_ts, flagged_ts}`.
-- [ ] **Step 1: Failing tests:** not-yet-due trip not flagged; overdue unseen trip flagged; flagged trip later seen is cleared; overdue trip inside an outage not flagged.
+- Consumes: Atlas `scheduled_trips` (Task 4, includes 2026-12-11), `observed_trips` (with `start_time` after the
+  Task 4 restart; for 12-11 docs from before it, fall back to the live Parquet parts or skip and say so),
+  `feed_health`; the count-based definition in `docs/ghost-definition.md`.
+- Produces: `live_ghost_cells(scheduled: list[dict], observed: list[dict], outages: list[tuple[int, int]],
+  now_ts: int, grace_s: int = 900) -> list[dict]` (pure: one doc per cell whose hour ended at least `grace_s` ago and
+  that no outage touches: `{service_date, route_id, direction_id, start_hour, scheduled, ran, ghosts}`) and
+  `detect_live_ghosts(db, service_date: str, now_ts: int) -> int` (replaces that day's `live_ghosts` docs).
+- [ ] **Step 1: Failing tests:** a cell whose hour is not yet over (+ grace) is not reported; a past cell with 3
+  scheduled and 2 ran reports 1 ghost; an extra train in another cell doesn't offset it; a cell touched by an outage
+  is not reported.
 - [ ] **Step 2–4:** fail → implement → pass.
-- [ ] **Step 5:** Orchestrator restarts the collector (`kill -TERM "$(cat data/collector.pid)"`, relaunch the supervisor detached) and checks the log and `live_ghosts`.
+- [ ] **Step 5:** Orchestrator restarts the collector (`kill -TERM "$(cat data/collector.pid)"`, relaunch the
+  supervisor detached) and checks the log and `live_ghosts`.
 - [ ] **Step 6: Commit** (orchestrator).
 
 ---

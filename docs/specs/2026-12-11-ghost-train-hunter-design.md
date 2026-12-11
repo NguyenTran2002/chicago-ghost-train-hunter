@@ -168,6 +168,10 @@ Indexes on the fields the ghost queries filter and join on (`service_date`, `rou
 
 ## 7. Ghost definition and the key number
 
+> **Amended 2026-12-11 13:00 (D9, D10):** ghosts are now counted per hour cell (scheduled − trains that ran), not
+> by matching trip ids, because the feed mislabels some trains' ids. The binding rules are in
+> `docs/ghost-definition.md`. The per-trip text below is kept as history.
+
 - **Scheduled:** rail trips active on a service date per the GTFS calendar.
 - **Observed:** a scheduled `trip_id` seen at least once in the positions for that service date.
 - **Excluded:** trips whose scheduled window overlaps an outage window.
