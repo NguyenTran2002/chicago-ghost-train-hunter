@@ -1,12 +1,30 @@
 """MongoDB Atlas side of the collector: schema contracts, indexes and per-poll writes."""
-from pymongo.errors import OperationFailure
-from pymongo import ASCENDING, UpdateOne
+import functools
+from pymongo import ASCENDING, ReplaceOne, UpdateOne
 from pymongo.database import Database
-from pymongo.errors import CollectionInvalid
+from pymongo.errors import CollectionInvalid, OperationFailure, PyMongoError
 
 from ghost.stream import PollResult
 
 POSITIONS_TTL_SECONDS = 86400
+
+
+class AtlasError(RuntimeError):
+    """A pymongo failure reduced to its class name and code (pymongo messages can name the cluster's hosts)."""
+
+
+def atlas_safe(fn):
+    """Re-raise any PyMongoError from `fn` as an AtlasError carrying only the class name and code. Raised outside
+    the except block, so neither __cause__ nor __context__ holds the original error."""
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        failure = None
+        try:
+            return fn(*args, **kwargs)
+        except PyMongoError as ex:
+            failure = f"atlas: {type(ex).__name__} code={getattr(ex, 'code', None)}"
+        raise AtlasError(failure)
+    return wrapper
 
 _STR = {"bsonType": "string"}
 _STR_N = {"bsonType": ["string", "null"]}
@@ -34,6 +52,7 @@ VALIDATORS = {
             "trip_id": _STR,
             "route_id": _STR,
             "direction_id": _INT_N,
+            "start_time": _STR_N,
             "vehicle_id": _STR,
             "first_seen": _INT,
             "last_seen": _INT,
@@ -92,26 +111,66 @@ def ensure_schema(db: Database) -> None:
     db.positions_live.create_index([("ts", ASCENDING)], expireAfterSeconds=POSITIONS_TTL_SECONDS)
 
 
-def write_poll(db: Database, result: PollResult) -> None:
-    """Write one poll: health (upsert on fetch_ts, so a replay or restart is idempotent), trip upserts, positions."""
-    h = result.health
-    db.feed_health.replace_one({"fetch_ts": h["fetch_ts"]}, h, upsert=True)
-    if result.trip_updates:
+def merge_trip_updates(results: list[PollResult]) -> list[dict]:
+    """Fold the trip updates of consecutive polls (in poll order) into one update per (service_date, trip_id).
+
+    Applying the merged update gives the same document as applying each poll's update in order:
+    $setOnInsert fields (route_id, direction_id, start_time) from the trip's first poll, so the first sighting wins;
+    first_seen = $min, last_seen = $max, polls = $inc by the number of polls, vehicle_id = $set by the last poll.
+    """
+    merged: dict[tuple[str, str], dict] = {}
+    for result in results:
+        for u in result.trip_updates:
+            key = (u["service_date"], u["trip_id"])
+            m = merged.get(key)
+            if m is None:
+                merged[key] = {
+                    "service_date": u["service_date"], "trip_id": u["trip_id"], "route_id": u["route_id"],
+                    "direction_id": u["direction_id"], "start_time": u.get("start_time"),
+                    "vehicle_id": u["vehicle_id"], "first_seen": u["seen_ts"], "last_seen": u["seen_ts"], "polls": 1,
+                }
+            else:
+                m["first_seen"] = min(m["first_seen"], u["seen_ts"])
+                m["last_seen"] = max(m["last_seen"], u["seen_ts"])
+                m["polls"] += 1
+                m["vehicle_id"] = u["vehicle_id"]
+    return list(merged.values())
+
+
+def write_polls(db: Database, results: list[PollResult], positions: bool = True) -> None:
+    """Write consecutive polls (in poll order) in a few round trips: the merged trip upserts first, then the health
+    documents (upsert on fetch_ts), then the positions. Health goes after the trips so a poll whose health document
+    exists has had its trip updates applied (the replay resumes by skipping those polls)."""
+    if not results:
+        return
+    trips = merge_trip_updates(results)
+    if trips:
         ops = [
             UpdateOne(
-                {"service_date": u["service_date"], "trip_id": u["trip_id"]},
+                {"service_date": m["service_date"], "trip_id": m["trip_id"]},
                 {
-                    "$min": {"first_seen": u["seen_ts"]},
-                    "$max": {"last_seen": u["seen_ts"]},
-                    "$inc": {"polls": 1},
-                    "$setOnInsert": {"route_id": u["route_id"], "direction_id": u["direction_id"]},
-                    "$set": {"vehicle_id": u["vehicle_id"]},
+                    "$min": {"first_seen": m["first_seen"]},
+                    "$max": {"last_seen": m["last_seen"]},
+                    "$inc": {"polls": m["polls"]},
+                    "$setOnInsert": {"route_id": m["route_id"], "direction_id": m["direction_id"],
+                                     "start_time": m["start_time"]},
+                    "$set": {"vehicle_id": m["vehicle_id"]},
                 },
                 upsert=True,
             )
-            for u in result.trip_updates
+            for m in trips
         ]
-        db.observed_trips.bulk_write(ops, ordered=False)
-    if result.positions:
-        # Copies: insert_many adds _id to the dicts it is given.
-        db.positions_live.insert_many([dict(p) for p in result.positions], ordered=False)
+        # One update per trip, so order cannot change a document; ordered anyway (it stops at the first error).
+        db.observed_trips.bulk_write(ops, ordered=True)
+    db.feed_health.bulk_write(
+        [ReplaceOne({"fetch_ts": r.health["fetch_ts"]}, r.health, upsert=True) for r in results], ordered=True)
+    if positions:
+        docs = [dict(p) for r in results for p in r.positions]  # copies: insert_many adds _id to its dicts
+        if docs:
+            db.positions_live.insert_many(docs, ordered=False)
+
+
+def write_poll(db: Database, result: PollResult, positions: bool = True) -> None:
+    """Write one poll: trip upserts, health (upsert on fetch_ts, so a replay or restart is idempotent), positions.
+    The archive replay passes positions=False (raw positions are never loaded into Atlas from the archive)."""
+    write_polls(db, [result], positions=positions)

@@ -15,6 +15,12 @@ def service_date_of(row: dict) -> str | None:
     return f"{d[:4]}-{d[4:6]}-{d[6:]}"
 
 
+def _first_sighting_order(row: dict) -> tuple:
+    """Sort key: vehicle_id, route_id, direction_id, start_time ascending, nulls last (as the SQL's ORDER BY)."""
+    return tuple((row.get(k) is None, row.get(k) or (0 if k == "direction_id" else ""))
+                 for k in ("vehicle_id", "route_id", "direction_id", "start_time"))
+
+
 @dataclass
 class PollResult:
     health: dict
@@ -31,8 +37,14 @@ def process_poll(fetch_ts: int, ok: bool, rows: list[dict]) -> PollResult:
     and observation means "appeared at least once on its service date". `last_seen` therefore means "last new
     report", which is what the archive's rows can reproduce exactly on replay.
 
+    Rows are first sorted by (vehicle_id, route_id, direction_id, start_time), string order, nulls last, the SQL
+    first-sighting order; within the poll a trip's first row then wins (route_id, direction_id, start_time,
+    vehicle_id). So live polls (feed order) and the replay place a trip's first sighting the same way
+    (docs/ghost-definition.md).
+
     A failed poll is `ok=False, rows=[]`: a health document with zero vehicles and nothing else.
     """
+    rows = sorted(rows, key=_first_sighting_order)
     ts = datetime.fromtimestamp(fetch_ts, timezone.utc)
     by_route: dict[str, int] = {}
     vehicles_by_route: dict[str, set] = {}
@@ -57,6 +69,7 @@ def process_poll(fetch_ts: int, ok: bool, rows: list[dict]) -> PollResult:
             "trip_id": trip_id,
             "route_id": row["route_id"],
             "direction_id": row.get("direction_id"),
+            "start_time": row.get("start_time"),
             "vehicle_id": row["vehicle_id"],
             "seen_ts": int(fetch_ts),
         }

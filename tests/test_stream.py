@@ -28,11 +28,31 @@ def test_process_poll_trip_updates_dedupe():
     ]
     r = process_poll(1765470030, True, rows)
     assert r.trip_updates == [{"service_date": "2026-12-11", "trip_id": "T1", "route_id": "Red",
-                               "direction_id": 1, "vehicle_id": "812", "seen_ts": 1765470030}]
+                               "direction_id": 1, "start_time": None, "vehicle_id": "812",
+                               "seen_ts": 1765470030}]
     assert r.health["rail_vehicles"] == 2
     assert r.health["by_route"] == {"Blue": 1, "Red": 1}
     assert r.health["ts"].tzinfo is not None and r.health["ts"].utcoffset() == timezone.utc.utcoffset(None)
     assert len(r.positions) == 3 and all("ts" in p for p in r.positions)
+
+
+def test_process_poll_keeps_first_row_start_time():
+    rows = [
+        row(vehicle_id="1000", trip_id="T1", start_date="20261211", direction_id=0, start_time="10:05:00"),
+        row(vehicle_id="591", trip_id="T1", start_date="20261211", direction_id=1, start_time="10:00:00"),
+    ]
+    (u,) = process_poll(1765470030, True, rows).trip_updates
+    assert (u["start_time"], u["direction_id"], u["vehicle_id"]) == ("10:05:00", 0, "1000")  # first row wins
+
+
+def test_process_poll_sorts_rows_by_vehicle_id():
+    # live rows arrive in feed order; the first sighting is the lowest vehicle_id in STRING order ('1000' < '591')
+    rows = [
+        row(vehicle_id="591", trip_id="T1", start_date="20261211", direction_id=1, start_time="10:00:00"),
+        row(vehicle_id="1000", trip_id="T1", start_date="20261211", direction_id=0, start_time="10:05:00"),
+    ]
+    (u,) = process_poll(1765470030, True, rows).trip_updates
+    assert (u["vehicle_id"], u["direction_id"], u["start_time"]) == ("1000", 0, "10:05:00")
 
 
 def test_process_poll_failed_poll():
