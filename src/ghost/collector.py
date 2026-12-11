@@ -11,11 +11,14 @@ from datetime import datetime, timezone
 
 from pymongo import MongoClient
 
-from ghost.config import PART_SECONDS, POLL_SECONDS, env, load_env
+from ghost.config import CHICAGO, PART_SECONDS, POLL_SECONDS, env, load_env
 from ghost.feed import ChangeFilter, FeedError, fetch_feed, parse_rail_rows
+from ghost.live import detect_live_ghosts
 from ghost.parquet_sink import ParquetSink
 from ghost.store import ensure_schema, write_poll
 from ghost.stream import process_poll
+
+LIVE_GHOST_EVERY = 10
 
 
 def log(msg: str) -> None:
@@ -45,6 +48,7 @@ def main() -> None:
                          connectTimeoutMS=5000, appname="ghost-collector")
     db = client[env("MONGODB_DB")]
     schema_ready = False
+    polls_done = 0
 
     change = ChangeFilter()
     sink = ParquetSink()
@@ -71,6 +75,13 @@ def main() -> None:
                 write_poll(db, result)
             except Exception as ex:  # Parquet is the durable copy; Atlas misses this poll
                 log(f"mongo write failed: {type(ex).__name__}")
+            polls_done += 1
+            if polls_done % LIVE_GHOST_EVERY == 0:
+                try:  # never lets the live panel's numbers break the poll loop
+                    today = datetime.fromtimestamp(slot, CHICAGO).strftime("%Y-%m-%d")
+                    log(f"live ghost cells: {detect_live_ghosts(db, today, slot, log=log)}")
+                except Exception as ex:
+                    log(f"live ghosts failed: {type(ex).__name__}")
     except KeyboardInterrupt:
         pass
     finally:

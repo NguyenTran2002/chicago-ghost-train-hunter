@@ -81,6 +81,20 @@ VALIDATORS = {
             "stop_id": _STR_N,
         },
     },
+    "live_ghosts": {
+        "bsonType": "object",
+        "required": ["service_date", "route_id", "direction_id", "start_hour", "scheduled", "ran", "ghosts"],
+        "properties": {
+            "service_date": {"bsonType": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$"},
+            "route_id": _STR,
+            "direction_id": _INT,
+            "start_hour": {**_INT, "minimum": 0, "maximum": 23},
+            "scheduled": {**_INT, "minimum": 1},
+            "ran": {**_INT, "minimum": 0},
+            "ghosts": {**_INT, "minimum": 0},
+            "computed_at": _INT,
+        },
+    },
 }
 
 
@@ -94,7 +108,7 @@ def _update_validator(db: Database, name: str, opts: dict) -> None:
 
 
 def ensure_schema(db: Database) -> None:
-    """Create (or update) the three live collections with strict $jsonSchema validators, and their indexes."""
+    """Create (or update) the live collections with strict $jsonSchema validators, and their indexes."""
     existing = set(db.list_collection_names())
     for name, schema in VALIDATORS.items():
         opts = {"validator": {"$jsonSchema": schema}, "validationLevel": "strict", "validationAction": "error"}
@@ -108,6 +122,8 @@ def ensure_schema(db: Database) -> None:
     db.observed_trips.create_index([("service_date", ASCENDING), ("trip_id", ASCENDING)], unique=True)
     db.observed_trips.create_index([("service_date", ASCENDING), ("route_id", ASCENDING)])
     db.feed_health.create_index([("fetch_ts", ASCENDING)], unique=True)
+    db.live_ghosts.create_index([("service_date", ASCENDING), ("route_id", ASCENDING), ("direction_id", ASCENDING),
+                                 ("start_hour", ASCENDING)], unique=True)
     db.positions_live.create_index([("ts", ASCENDING)], expireAfterSeconds=POSITIONS_TTL_SECONDS)
 
 
