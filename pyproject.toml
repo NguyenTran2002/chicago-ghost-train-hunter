@@ -5,6 +5,7 @@ description = "Measure ghost service on CTA rail: live positions vs the publishe
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "duckdb>=2.0.1",
     "gtfs-realtime-bindings",
     "protobuf",
     "pyarrow",

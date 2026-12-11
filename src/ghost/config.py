@@ -13,6 +13,9 @@ FEED_URL: str = "https://transitdata.transitchicago.com/GtfsRealtime/VehiclePosi
 CHICAGO = ZoneInfo("America/Chicago")
 POLL_SECONDS = 30
 PART_SECONDS = 600
+# The analysis window: service dates of the archived week behind every headline rate (12-04 is partial, 12-11 live).
+ANALYSIS_START = "2026-12-05"
+ANALYSIS_END = "2026-12-10"
 
 
 def load_env() -> None:
