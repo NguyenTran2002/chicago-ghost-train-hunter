@@ -197,7 +197,7 @@ Parquet parts `data/live/positions/YYYY-MM-DD/part-*.parquet`.
   - messages from origins not in `/api/config.deck_origins` are ignored; with no parent frame the app is fully usable by mouse.
 - [ ] **Step 1: Failing tests** (vitest) for `demo.ts`: `ignores unlisted origin`, `ask message clicks the card` (calls the ask handler with card 2's question), `token message stores token in memory only` (not localStorage).
 - [ ] **Step 2–4:** fail → implement → pass (`npm test`).
-- [ ] **Step 5:** Build the page: one 16:9 page; Findings (ghost rate by line bars, line × hour heat map, day-by-day lines, weekday/Sat/Sun), "Ask it twice" panel (SQL vs MQL per line with a ✓), Live panel (polls `/api/live` every 30 s), Ask panel (cards, streamed answer, tool-call chips). Look consistent with the deck (lead's look decision); CTA credit line visible. `npm run build` → `app/web/dist`.
+- [ ] **Step 5:** Build the page: one 16:9 page; Findings (ghost rate by line bars, line × hour heat map, day-by-day lines, weekday/Sat/Sun), "Ask it twice" panel (SQL vs MQL per line with a ✓), Live panel (polls `/api/live` every 30 s), Ask panel (cards, streamed answer, tool-call chips). Look: the deck's paper look (lead's decision: reuse NACK Inc's design guide `deck/LOOK.md` and tokens `web/src/theme.css` from the NACK Inc talk app, path in the orchestrator's brief), with Ghost Train's own single accent, the proposal's amber, instead of NACK's accents; CTA credit line visible. `npm run build` → `app/web/dist`.
 - [ ] **Step 6:** Screenshot check at 1920×1080 and 1280×720 in a browser; report what it looks like.
 - [ ] **Step 7: Commit** (orchestrator; `dist/` is ignored, built in the image).
 
