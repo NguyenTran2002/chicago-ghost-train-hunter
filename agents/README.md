@@ -89,7 +89,7 @@ Line on Sunday, December 6, match DuckDB exactly).
 
 ## Evidence of control, in short
 
-- 9 build tasks, each with a brief, an independent review and a ledger entry (`build-ledger.md`).
+- 10 build tasks, each with a brief, an independent review and a ledger entry (`build-ledger.md`).
 - Reviews changed the product. Two examples from `example-task-6/`: the agent had no overall deadline, which
   could hang a question forever, so time limits were added; and the token was passed in the URL query string,
   where it would have been logged, so the design moved it to the URL fragment, which never reaches the server.

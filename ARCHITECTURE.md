@@ -3,7 +3,7 @@
 The single source of truth for the design. Where code and this document disagree, fix one of them in
 the same change.
 
-Status (2026-12-11 14:00 CT): collector live; SQL path, EDA and MQL path built and agreeing (Tasks 1–4 of `docs/plans/2026-12-11-build-plan.md`); live ghost cells, the app, deploy and README still to build. Design: `docs/specs/2026-12-11-ghost-train-hunter-design.md`; ghost rules: `docs/ghost-definition.md`.
+Status (2026-12-11, final): built, checked and recorded; the cloud services were torn down after the recording (D18). Design: `docs/specs/2026-12-11-ghost-train-hunter-design.md`; ghost rules: `docs/ghost-definition.md`; build plan: `docs/plans/2026-12-11-build-plan.md`.
 
 ## 1. Problem and audience
 
@@ -14,13 +14,25 @@ which times, deliver the least of the service they promise, and is it getting be
 
 | Source | How it is obtained | Size or rate | Role |
 | --- | --- | --- | --- |
-| CTA Train Tracker API (Locations, Arrivals) | Polled with a free developer key | TBD | What actually ran (the stream) |
-| CTA GTFS schedule | Public zip download | TBD | What was promised |
-| CTA Customer Alerts API | Polled, no key | TBD | Whether a ghost was announced |
+| CTA GTFS-realtime VehiclePositions | Polled over HTTPS every 30 s with a free CTA key (D3) | about 80 KB per poll (bus and rail; rail kept), about 2,900 polls a day | What ran, today (the stream) |
+| `cta-realtime-archive` (public, not run by CTA) | Daily Parquet files over HTTPS (D2) | 7 files, 2026-12-04 (partial) to 12-10, about 67 MB | What ran, last week |
+| CTA GTFS static schedule | Public zip from CTA | about 51 MB zipped; `stop_times` is millions of rows | What was promised |
+
+The proposal's Train Tracker and Customer Alerts feeds were replaced or dropped (D3, D4). The hard parts and how
+each is handled are in the README ("Data") and `docs/ghost-definition.md`.
 
 ## 3. Pipeline
 
-TBD: ingest, store, transform, query, serve. Each tool with one clear job and a sentence on why it fits.
+| Stage | Tool | Job, and why it fits |
+| --- | --- | --- |
+| Ingest | Python collector (`ghost.collector`, `ghost.stream`) | Polls the feed every 30 s and processes each poll as it arrives: a Parquet part, a `feed_health` document, per-trip upserts and, every 10th poll, the live ghost cells. Small and restartable (a supervisor restarts it). |
+| Store, files | Parquet | The archive and the live parts share one columnar schema, so every engine reads both in place. |
+| Store, documents | MongoDB Atlas | Per-trip and per-poll documents with unique keys, upserted as the stream arrives; TTL keeps raw positions for 24 h. Fits small, keyed, constantly updated records and the MCP server reads it. |
+| Transform and query | DuckDB (`sql/`) | Joins the schedule to what ran, window functions for first sightings and headways, the hour cells and ghost rates. Fits files queried in place with no load step. |
+| Stream processing | Spark Structured Streaming (`ghost.spark_stream`) | Reads the Parquet parts as a file stream as they arrive (or the archive, a day per micro-batch) and keeps observed trips per (service date, trip) in its state store, first sighting by the same order as `sql/observed_trips.sql`; per line and day it equals DuckDB (D19). Local mode, the same code a cluster would run. |
+| Second path | MQL in Atlas (`ghost.mql`) | The same weekly ghost rate from the documents ("ask it twice", D8). |
+| Serve | FastAPI + React on Cloud Run | The findings, today's live ghost cells and the question panel; scaled to zero (D16). |
+| AI step | Claude Haiku 5.5 over the read-only MongoDB MCP server | Answers questions from Atlas; its demo answer is checked against DuckDB (D15, D17). |
 
 ## 4. Data model and contracts
 
@@ -52,6 +64,9 @@ P 4.7 %, Pink 3.0 %, Red 7.9 %, Y 17.0 % (caveat, D11).
   aggregation (`uv run python -m ghost.twice`: all 8 equal).
 - **Hand checks:** three ghost cells rebuilt from the raw files match `hour_cells` exactly (Brown 12-08 7 AM 16/8/8,
   Red 12-05 11 PM 6/2/4, Blue 12-10 9 PM 8/4/4; scheduled/ran/ghosts), in the EDA notebook.
+- **Spark equals DuckDB (D19):** observed trips per (service date, line) from the Spark stream equal DuckDB's
+  `observed_trips` in all 48 cells for 2026-12-05..10 (9,838 trips), and trip for trip over the whole archive
+  (10,694 trips, same line and first-seen time): `uv run --extra spark python -m ghost.spark_stream --source archive --check`.
 - **Match rate:** realtime trip ids found in the schedule on their service date, per line per day (diagnostic,
   D9).
 
@@ -86,7 +101,7 @@ Each entry: number, date, the decision, why, and whether it is locked.
 | D1 | 2026-12-11 | **No Google Cloud Pub/Sub.** The poller writes each Train Tracker snapshot straight to MongoDB Atlas as it arrives. This departs from the proposal, which put Pub/Sub between the poller and storage. | Pub/Sub is not one of the course tools that count toward the required three (MongoDB Atlas with Atlas Search, Spark, Kubernetes on GKE, DuckDB, Claude with the MongoDB MCP server). The streaming requirement is met by processing the live feed as it arrives, whatever carries it. Dropping it removes a cloud project and two services from a same-day build. | Yes |
 | D2 | 2026-12-11 | **History from the public `cta-realtime-archive` (7 daily Parquet files from 2026-12-04) plus our own live stream.** | The archive's rows carry `trip_id`, which joins the GTFS schedule, so ghosts are counted trip by trip over a week (weekday and weekend); our stream alone would give one day and no trend. | Yes |
 | D3 | 2026-12-11 | **The live feed is CTA's GTFS-realtime VehiclePositions** (its own key, `CTA_GTFS_RT_KEY`), not the Train Tracker API. | Same columns as the archive, with `trip_id`: one ghost method for history and live. Train Tracker stays the fallback. | Yes |
-| D4 | 2026-12-11 | **The three counted tools are DuckDB, MongoDB Atlas, and Claude with the MongoDB MCP server.** Dropped from the proposal: Supabase, the Customer Alerts feed, the live map, ghost buses, Atlas Search. Spark and Kubernetes are not used. | The brief names the tools that count; DuckDB covers the SQL side of "ask it twice". Everything dropped is an extra no requirement needs. ~70 MB a week fits one machine. | Yes |
+| D4 | 2026-12-11 | **The three counted tools are DuckDB, MongoDB Atlas, and Claude with the MongoDB MCP server.** Dropped from the proposal: Supabase, the Customer Alerts feed, the live map, ghost buses, Atlas Search. Spark and Kubernetes are not used (Spark amended by D19: Structured Streaming, local). | The brief names the tools that count; DuckDB covers the SQL side of "ask it twice". Everything dropped is an extra no requirement needs. ~70 MB a week fits one machine. | Yes |
 | D5 | 2026-12-11 | **Findings and the demo live in a web app embedded in the deck**; each teleprompter Next press drives a real (not replayed) demo step. EDA stays in a notebook. | Easiest to present for a solo recording; the notebook is where EDA is graded. | Yes |
 | D6 | 2026-12-11 | **The agent is Claude Haiku 5.5 at effort `xhigh`**, querying Atlas through the read-only MongoDB MCP server. | Counts under the strict reading of the brief's tool list (a Qwen agent would not); under a cent a question. | Yes |
 | D7 | 2026-12-11 | **The app runs on Cloud Run in a new GCP project; the collector runs on the lead's Mac** as a detached, self-restarting process (`scripts/collector-supervise.sh`). | Cloud Run hosts the embedded app; the collector needs no cloud. A launchd job cannot read `~/Documents` under macOS privacy rules, so it runs detached instead. | No |
@@ -100,7 +115,8 @@ Each entry: number, date, the decision, why, and whether it is locked.
 | D15 | 2026-12-11 | **The agent is our own tool loop**, not a framework: Anthropic SDK + the `mcp` stdio client, deadlines on every step, connection tools hidden. | Small, testable with fakes, and it cannot hang on stage. | No |
 | D16 | 2026-12-11 | **Hosting:** Cloud Run in its own project, **always scaled to zero** (minimum instances 0, recording included; the lead's rule), maximum 1. The talk's deck runs on a plain Cloud Run address without a password for the recording only, so the ask token it hands the app is public while it is up: the hourly cap (30) bounds the cost, and the token is rotated when the deck is taken down. | Free tier and trial credits only; the cap and the short window keep the risk to cents. | No |
 | D17 | 2026-12-11 | **The demo question is card 2** (Blue Line, Sunday 2026-12-06): a fixed past day, so the agent's answer can be checked against DuckDB on stage (328 scheduled, 69 never ran, 21.0 % in both). | The AI step's output is checked, not trusted. | No |
-| D18 | 2026-12-11 | **Everything in the cloud was torn down after the talk was recorded** (about 9 PM CT): the app and deck services, their images, secrets and build storage; the collector was stopped. The Atlas data stays. | Nothing must keep running or billing after the recording, and the deck's address was visible in the video. The app redeploys from this repository (README, step 7). | No |
+| D18 | 2026-12-11 | **Everything in the cloud was torn down after the talk was recorded** (about 9 PM CT): the app and deck services, their images, secrets and build storage; the collector was stopped. The Atlas data stays. | Nothing must keep running or billing after the recording, and the deck's address was visible in the video. The app redeploys from this repository (README, step 8). | No |
+| D19 | 2026-12-11 | **Spark Structured Streaming added as a fourth class tool** (amends D4, with Nguyen's approval, after the instructor's note asked for streaming through Spark): `ghost.spark_stream` reads the collector's Parquet parts as a file stream (or replays the archive a day per micro-batch) and computes observed trips per line and day, checked equal to DuckDB. Local mode; pyspark is an optional extra (`spark`), so the app image is unchanged. Added after the talk was recorded, so it is not in the recording. | Streaming through Spark is what the course looks for; keeping it to the observed-trips step (with an exact check) adds the tool without touching the checked ghost numbers. | No |
 
 ## 9. Open items
 

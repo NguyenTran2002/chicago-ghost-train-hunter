@@ -18,6 +18,11 @@ dependencies = [
     "uvicorn>=0.56.0",
 ]
 
+[project.optional-dependencies]
+spark = [
+    "pyspark>=4.3",
+]
+
 [dependency-groups]
 dev = [
     "httpx>=0.29.0",

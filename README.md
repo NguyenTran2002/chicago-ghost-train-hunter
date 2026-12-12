@@ -25,6 +25,9 @@ flowchart LR
     RT -->|"collector"| PARTS["Local Parquet parts<br/>(archive schema)"]
     ARCH["cta-realtime-archive<br/>7 daily Parquet files"] --> DUCK
     PARTS --> DUCK
+    PARTS -->|"files as they arrive"| SPARK["Spark Structured Streaming:<br/>observed trips per line and day"]
+    ARCH -->|"replayed, a day per batch"| SPARK
+    SPARK -.->|"checked equal"| DUCK
     GTFS["CTA GTFS static zip"] --> DUCK
     DUCK["DuckDB: scheduled vs ran,<br/>ghost rates, EDA"] --> FIND["app/findings.json"]
     DUCK -->|"loader (load_atlas)"| ATLAS_WEEK["Atlas: scheduled_trips,<br/>observed_trips (the week)"]
@@ -41,6 +44,7 @@ flowchart LR
 | --- | --- |
 | **DuckDB** | Reads the Parquet and GTFS files in place (`sql/`); computes the history, the ghost rates and the EDA; one side of "ask it twice". |
 | **MongoDB Atlas** | The live store the collector writes as the feed arrives; per-trip documents for the week; the MQL side of "ask it twice". |
+| **Spark (Structured Streaming)** | Reads the collector's Parquet parts as a file stream as they arrive (or replays the archive a day per micro-batch) and keeps observed trips per line and day in Spark's state store; checked equal to DuckDB, trip for trip. |
 | **Claude + MongoDB MCP server** | Answers plain-English questions by querying Atlas through a read-only MCP server (Claude Haiku 5.5 inside the web app; Claude Code from your terminal). |
 
 Supporting: Python with `uv`, FastAPI, a small React front end, Cloud Run for hosting the app. The collector runs
@@ -121,7 +125,16 @@ cp .env.example .env          # then fill in the values (the file is git-ignored
    uv run python -m ghost.twice
    ```
 
-6. **Web app, locally** (needs the `.env` values for Atlas, Anthropic and `ASK_TOKEN`; the React front end is
+6. **Spark Structured Streaming** (optional extra; needs Java 17+). Replays the archive as a stream, one day-file
+   per micro-batch, and checks the observed trips per line and day against DuckDB (48 of 48 cells equal for
+   2026-12-05..10, 9,838 trips); `--source live` follows the collector's new parts every 30 s.
+
+   ```bash
+   uv run --extra spark python -m ghost.spark_stream --source archive --check
+   uv run --extra spark python -m ghost.spark_stream --source live
+   ```
+
+7. **Web app, locally** (needs the `.env` values for Atlas, Anthropic and `ASK_TOKEN`; the React front end is
    built once):
 
    ```bash
@@ -129,7 +142,7 @@ cp .env.example .env          # then fill in the values (the file is git-ignored
    uv run uvicorn ghost.app:app --port 8080
    ```
 
-7. **Docker / Cloud Run.** The `Dockerfile` builds the front end, installs the read-only MongoDB MCP server and
+8. **Docker / Cloud Run.** The `Dockerfile` builds the front end, installs the read-only MongoDB MCP server and
    runs the app on `$PORT`. Secrets come from the environment at run time, never the image.
 
    ```bash
@@ -139,7 +152,7 @@ cp .env.example .env          # then fill in the values (the file is git-ignored
 
    On Cloud Run it is one container scaled to zero in `<your-project>`.
 
-8. **Tests:** `uv run pytest`.
+9. **Tests:** `uv run pytest` (add `--extra spark` to include the Spark tests).
 
 ## Ask it in plain English
 
@@ -191,8 +204,10 @@ The week of history is about 67 MB of Parquet and the live stream adds about 80 
 rail rows are kept. DuckDB queries the columnar files in place with no server, so the whole analysis runs on a
 laptop in seconds. The stream is the "real time" half of the brief: the collector processes each poll as it
 arrives (Parquet part, `feed_health`, per-trip upserts, live ghost candidates) rather than in a batch, and Atlas
-holds raw positions only for 24 h (TTL), so storage stays bounded (about 6 MB). Nothing here needs a cluster, so
-none is used (decision D4).
+holds raw positions only for 24 h (TTL), so storage stays bounded (about 6 MB). Spark Structured Streaming runs
+in local mode (`local[*]`, D19): the same job and the same file-stream source would run unchanged on a cluster
+(for example on GKE) if the history grew past one machine, but at this size a cluster would add cost and nothing
+else.
 
 ## How Claude built this
 

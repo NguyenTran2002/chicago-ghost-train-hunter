@@ -36,3 +36,9 @@ Docker: local build OK (node:20 stage warns EBADENGINE vitest only); container s
 Task 7: complete (bcf3564..fb52bcf, review approved; deferred minors: event.source check, stuck no-token msg after token arrives, CRLF split across chunks; node:22 stage → Task 8)
 Stray collector run by Task 9 (--help, 21:50:30-21:51:30 UTC): its Parquet part duplicated 3 supervised polls; moved to data/quarantine/. Atlas upserts idempotent; feed_health unique on fetch_ts.
 Task 9: complete (README + launcher; orchestrator read README, sizes aligned to 67 MB / 51 MB decimal)
+--- after the recording (21:15 CT) ---
+Nguyen 21:20: go for Spark (instructor's Week 8 note asks for streaming through Spark); cutoff 23:15.
+Task 10: dispatched 21:26 CT (Opus), BASE f32d9fe. Spark Structured Streaming over the Parquet parts, observed trips per line/day.
+Task 10: implementer DONE_WITH_CONCERNS 21:31 (59 passed with extra; 55 + 1 skipped without; archive check 48/48 cells, 9,838 trips; trip-level 10,694 exact; live 831 exact; one read-only git diff --stat run against the brief). Review (Opus): spec ✅, 1 Important (commit uv.lock with pyproject), 7 Minor.
+Task 10: orchestrator fixed M1 (null tie-break comment) and M3 (--start/--end; live check defaults to 2026-12-11); re-ran both checks (archive 48/48, live 8/8) and the Spark tests (4 passed). Parked: M2, M4, M5, M6 (see task-10-review.md).
+Task 10: complete (f32d9fe..next commit, review clean after fixes).
