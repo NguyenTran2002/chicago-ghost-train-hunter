@@ -100,6 +100,7 @@ Each entry: number, date, the decision, why, and whether it is locked.
 | D15 | 2026-12-11 | **The agent is our own tool loop**, not a framework: Anthropic SDK + the `mcp` stdio client, deadlines on every step, connection tools hidden. | Small, testable with fakes, and it cannot hang on stage. | No |
 | D16 | 2026-12-11 | **Hosting:** Cloud Run in its own project, **always scaled to zero** (minimum instances 0, recording included; the lead's rule), maximum 1. The talk's deck runs on a plain Cloud Run address without a password for the recording only, so the ask token it hands the app is public while it is up: the hourly cap (30) bounds the cost, and the token is rotated when the deck is taken down. | Free tier and trial credits only; the cap and the short window keep the risk to cents. | No |
 | D17 | 2026-12-11 | **The demo question is card 2** (Blue Line, Sunday 2026-12-06): a fixed past day, so the agent's answer can be checked against DuckDB on stage (328 scheduled, 69 never ran, 21.0 % in both). | The AI step's output is checked, not trusted. | No |
+| D18 | 2026-12-11 | **Everything in the cloud was torn down after the talk was recorded** (about 9 PM CT): the app and deck services, their images, secrets and build storage; the collector was stopped. The Atlas data stays. | Nothing must keep running or billing after the recording, and the deck's address was visible in the video. The app redeploys from this repository (README, step 7). | No |
 
 ## 9. Open items
 

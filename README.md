@@ -194,10 +194,17 @@ arrives (Parquet part, `feed_health`, per-trip upserts, live ghost candidates) r
 holds raw positions only for 24 h (TTL), so storage stays bounded (about 6 MB). Nothing here needs a cluster, so
 none is used (decision D4).
 
+## How Claude built this
+
+Claude Code wrote most of this code under one orchestrating session, with a fresh subagent per task and an
+independent review of every task before the orchestrator committed it. The instructions, skills, hooks and the
+build ledger that controlled them are in [`agents/`](agents/README.md); `CLAUDE.md` holds the rules for any agent
+working in this repository.
+
 ## Repository map
 
 `src/ghost/` pipeline and app code; `sql/` DuckDB views; `notebooks/eda.ipynb` EDA; `app/` findings file and
 React front end; `docs/` design, ghost definition, plans, figures; `tests/`; `scripts/` collector and MCP
-launchers.
+launchers; `agents/` how the AI agents that built it were instructed and checked.
 
 *Data provided by Chicago Transit Authority.*
